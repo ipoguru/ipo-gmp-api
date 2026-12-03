@@ -3,6 +3,26 @@
 
 Changes to the v2 API, newest first. Watch this repository (Watch → Custom → Releases) to hear about new ones.
 
+## 2026-12-03 · Fixed: Confirmed dates only, and post-issue dates that follow the close
+
+Reported by an API client: Integris Medtech showed as open on dates that had not been announced, and after its dates moved, its allotment and refund dates stayed on the old schedule.
+
+- An issue gets its dates in the API once its RHP is filed with SEBI or its price band is announced. Dates reported before that are tentative and are not published: the issue stays upcoming with `dates_tba: true`.
+- `allotment_date`, `refund_date`, `credit_to_demat_date` and `listing_date` are set as soon as an issue has dates (T+1, T+2, T+2 and T+3 trading days after the close), and move with the close date in the same update when it changes.
+- `status` is `Open` only for an issue with a price band; `status=open` and `status=upcoming` on `/ipos` filter the same way.
+- New and rescheduled issues are checked every hour against SEBI's RHP filings and every 3 hours against the IPO lists.
+
+See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /ipos/{slug}](docs/endpoints.md#ep-ipo-detail)
+
+## 2026-11-25 · New: Sector and industry for every IPO
+
+Every mainboard and SME issue now carries its sector and industry, so you can group or filter IPOs by business.
+
+- New fields `sector` (e.g. `Capital Goods`) and `industry` (the basic industry, e.g. `Packaging`) on `/ipos` and `/ipos/{slug}`, on every plan.
+- Listed companies follow the NSE / BSE industry classification. For an issue not yet listed, IPO Guru classifies it from the offer document; the exchange classification replaces it once the company lists. Null while a company is not classified yet.
+
+See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /ipos/{slug}](docs/endpoints.md#ep-ipo-detail)
+
 ## 2026-11-18 · Fixed: shares_offered filled before bidding opens
 
 Reported by an API client: shares_offered on the IPO detail was empty for issues that had not opened yet (Watrana Rentals, Mahanadi Coalfields). It now falls back to the offer document's reservation table, and a new source key says which figures you are reading.
@@ -45,22 +65,22 @@ See: [GET /unlisted](docs/endpoints.md#ep-unlisted-list) · [GET /unlisted/{slug
 
 ## 2026-11-01 · New: Developer portal: self-serve keys, usage history, renewals and invoices
 
-Sign in with your mobile number to manage your key yourself — no email back-and-forth.
+Sign in with your mobile number to manage your key yourself - no email back-and-forth.
 
 - Get a Free key instantly after completing your profile; copy it from the dashboard any time.
 - Day-by-day request history for your key (recorded from 1 November 2026), next to today's live usage.
 - Upgrade or renew by UPI from the portal; your plan moves as soon as the payment is approved, and every payment gets a downloadable PDF invoice.
 - Regenerate your key yourself if it leaks (up to 3 times a day). The old key stops working at once.
-- New keys look like `ipoguru_` followed by 40 characters. Existing `ipo_` keys keep working unchanged — nothing to do.
+- New keys look like `ipoguru_` followed by 40 characters. Existing `ipo_` keys keep working unchanged - nothing to do.
 
 See: [Authentication](https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-auth)
 
 ## 2026-10-13 · New · Free+: Pre-RHP IPOs: see mainboard issues before their dates are announced
 
-Mainboard IPOs that already trade in the grey market but have no RHP or dates yet now appear across the API — weeks before most calendars list them.
+Mainboard IPOs that already trade in the grey market but have no RHP or dates yet now appear across the API - weeks before most calendars list them.
 
 - Listed first on `/ipos` and `/gmp`, and resolvable on every per-IPO endpoint: `/ipos/{slug}` and its `/gmp`, `/subscription` and `/anchors` sub-routes.
-- New fields `stage` (`pre_rhp` or `live`) and `dates_tba` (`true` while the dates are not out). Date fields are `null` for these rows — handle that.
+- New fields `stage` (`pre_rhp` or `live`) and `dates_tba` (`true` while the dates are not out). Date fields are `null` for these rows - handle that.
 - `/ipos?status=upcoming` includes them, so an "upcoming IPOs" screen built on it fills itself earlier.
 
 See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /gmp](docs/endpoints.md#ep-gmp-all)
@@ -69,9 +89,9 @@ See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /gmp](docs/endpoints.md
 
 Live subscription now tells you how much money each category has bid, not just how many times it is covered.
 
-- `categories[].demand_crore` — rupee demand per category and per sub-category (FII, MF, bNII, sNII and more), in ₹ crore.
-- `demand_price` — the price the demand is worked at (upper end of the band).
-- `qib_interest_cost` — what it costs a QIB to fund its bid per share allotted, worked at 7–12% a year. `null` until QIBs start bidding.
+- `categories[].demand_crore` - rupee demand per category and per sub-category (FII, MF, bNII, sNII and more), in ₹ crore.
+- `demand_price` - the price the demand is worked at (upper end of the band).
+- `qib_interest_cost` - what it costs a QIB to fund its bid per share allotted, worked at 7–12% a year. `null` until QIBs start bidding.
 - The exchanges publish no rupee figures; these are calculated by IPO Guru from the official share counts.
 
 See: [GET /ipos/{slug}/subscription](docs/endpoints.md#ep-subscription)
@@ -80,10 +100,10 @@ See: [GET /ipos/{slug}/subscription](docs/endpoints.md#ep-subscription)
 
 Unlisted share data went from a single price to a full picture of where the company stands.
 
-- `dealer_range` — low / high / median of the latest quote from every dealer we track, with the dealer count. Present when two or more dealers quote the company.
-- `implied_market_cap_cr` — price × shares outstanding, in ₹ crore. The detail endpoint adds `valuation.shares_outstanding` and `valuation.market_cap_basis`.
-- `ipo_journey_status` — a 12-step stage from `rumoured` through `drhp_filed`, `sebi_approved`, `rhp_filed`, `ipo_open` to `listed`, derived from SEBI filings so it never goes stale. The detail endpoint adds `ipo.journey_label` and `ipo.ipo_url`.
-- Coverage expanded sharply — from 23 companies at the start of October to 200+ today, most with a logo, profile and financials.
+- `dealer_range` - low / high / median of the latest quote from every dealer we track, with the dealer count. Present when two or more dealers quote the company.
+- `implied_market_cap_cr` - price × shares outstanding, in ₹ crore. The detail endpoint adds `valuation.shares_outstanding` and `valuation.market_cap_basis`.
+- `ipo_journey_status` - a 12-step stage from `rumoured` through `drhp_filed`, `sebi_approved`, `rhp_filed`, `ipo_open` to `listed`, derived from SEBI filings so it never goes stale. The detail endpoint adds `ipo.journey_label` and `ipo.ipo_url`.
+- Coverage expanded sharply - from 23 companies at the start of October to 200+ today, most with a logo, profile and financials.
 
 See: [GET /unlisted](docs/endpoints.md#ep-unlisted-list) · [GET /unlisted/{slug}](docs/endpoints.md#ep-unlisted-detail)
 
@@ -93,7 +113,7 @@ Filters now either do what you asked or tell you why they cannot.
 
 - `type` and `status` are case-insensitive (`status=Upcoming` works).
 - **Behaviour change:** an unknown `type` or `status` value now returns `422` listing the allowed values. It used to be ignored silently and return the unfiltered list.
-- `/ipos?search=` searches the whole archive — the default 3-month window is skipped when you search. Use `months=0` for no date limit without a search.
+- `/ipos?search=` searches the whole archive - the default 3-month window is skipped when you search. Use `months=0` for no date limit without a search.
 - `/unlisted?search=` also matches ISIN.
 
 See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [Errors](https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-errors)
@@ -111,7 +131,7 @@ See: [GET /unlisted](docs/endpoints.md#ep-unlisted-list)
 
 ## 2026-10-02 · Notice: API v1 retired
 
-/api/v1 now answers 403 with error v1_retired. Your existing key works on /api/v2 as-is — only the base URL and endpoints change.
+/api/v1 now answers 403 with error v1_retired. Your existing key works on /api/v2 as-is - only the base URL and endpoints change.
 
 - The error body carries `v2_base_url` and a link to the plans, so a client can surface it.
 - v1 and v2 keep separate counters, so moving does not touch your v2 quota.
@@ -122,8 +142,8 @@ See: [Base URL & authentication](https://www.ipoguru.in/ipo-gmp-details-develope
 
 Two new endpoints for the unlisted market: every tracked company with its latest indicative price, and one company with its full daily price history.
 
-- `GET /unlisted` — list with price, 52-week range, lot size and minimum investment.
-- `GET /unlisted/{slug}` — profile, valuation, IPO outlook and the complete price series (oldest first, ready to chart; `days=N` to trim).
+- `GET /unlisted` - list with price, 52-week range, lot size and minimum investment.
+- `GET /unlisted/{slug}` - profile, valuation, IPO outlook and the complete price series (oldest first, ready to chart; `days=N` to trim).
 
 See: [GET /unlisted](docs/endpoints.md#ep-unlisted-list) · [GET /unlisted/{slug}](docs/endpoints.md#ep-unlisted-detail)
 
@@ -131,7 +151,7 @@ See: [GET /unlisted](docs/endpoints.md#ep-unlisted-list) · [GET /unlisted/{slug
 
 A clean, plan-based API for Indian IPO data: Free, Basic, Standard and Pro, each unlocking deeper data.
 
-- IPO calendar and IPO documents for Mainboard and SME — dates, price band, lots, reservation and listing performance on every plan; financials, promoters, documents and contacts from Basic.
+- IPO calendar and IPO documents for Mainboard and SME - dates, price band, lots, reservation and listing performance on every plan; financials, promoters, documents and contacts from Basic.
 - Grey market: current GMP with kostak and subject-to-sauda rates, the day-wise trend (Standard) and the intraday timeline of up to 3 readings a day (Pro).
 - Live subscription by category and sub-category (Standard), the day-by-day build-up (Pro) and anchor investor allocations (Standard).
 - Offer For Sale issues with the live exchange bid book (Pro).

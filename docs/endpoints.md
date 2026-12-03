@@ -42,30 +42,32 @@ Every Mainboard and SME issue, newest first. This is the endpoint most integrati
 
 | Field | Type | Description |
 |---|---|---|
-| `slug` | string | Stable identifier. Use it for every other IPO endpoint — never the name. |
+| `slug` | string | Stable identifier. Use it for every other IPO endpoint - never the name. |
 | `name` | string | Legal-ish company name as IPO Guru records it. |
 | `display_name` | string | Shorter name for UI. Falls back to `name`. |
 | `type` | string | `Mainboard` or `SME`. |
-| `sub_type` | string\|null | Instrument — usually `Equity`. |
-| `status` | string | `Upcoming`, `Open` or `Closed`, computed against today in IST. |
+| `sub_type` | string\|null | Instrument - usually `Equity`. |
+| `sector` | string\|null | Sector from the NSE / BSE industry classification, e.g. `Capital Goods`. For an issue not yet listed, IPO Guru classifies it from the offer document until the exchange does. Null if not classified yet. |
+| `industry` | string\|null | Basic industry within the sector, e.g. `Packaging`. Same source as `sector`. |
+| `status` | string | `Upcoming`, `Open` or `Closed`, computed against today in IST. `Open` needs a price band: an issue past its open date without one stays `Upcoming`. |
 | `stage` | string | `live`, or `pre_rhp` for a mainboard issue already quoted in the grey market whose RHP dates are not yet announced. |
-| `dates_tba` | boolean | True when no open date is set yet. Dates, price band and lot size are then null. |
+| `dates_tba` | boolean | True when no open date is set yet. Dates, price band and lot size are then null. Dates are published once the RHP is filed with SEBI or the price band is announced, never earlier. |
 | `is_listed` | boolean | True once the listing date has passed. |
 | `logo` | string\|null | Absolute URL. Hotlinking is fine. |
 | `open_date … listing_date` | string\|null | Dates as `YYYY-MM-DD`. Null until scheduled. |
-| `price_band` | string\|null | As published, e.g. `"140-148"`. Free text — parse the two fields below instead. |
+| `price_band` | string\|null | As published, e.g. `"140-148"`. Free text - parse the two fields below instead. |
 | `price_min / price_max` | number\|null | Band parsed for you. `price_max` is the cap price all derived maths uses. |
 | `issue_price` | string\|null | Final issue price once fixed. |
 | `issue_size` | string\|null | In ₹ crore, as published. |
 | `lot_size` | integer\|null | Shares per lot. |
 | `min_investment` | number\|null | `lot_size × price_max`, precomputed. |
-| `gmp` | object | Current GMP block — see [/ipos/{slug}/gmp](endpoints.md#ep-gmp-one). |
+| `gmp` | object | Current GMP block - see [/ipos/{slug}/gmp](endpoints.md#ep-gmp-one). |
 | `subscription_total` | string\|null | Overall subscription in times, e.g. `"71.25"`. |
 | `listing_price` | string\|null | Listing-day open. Null before listing. |
 | `listing_gain_percent` | number\|null | Listing price vs issue price, 2dp. |
 | `cmp` | string\|null | Current market price for listed issues. |
 | `current_gain_percent` | number\|null | CMP vs issue price, 2dp, per IPO share: bonus issues and splits after listing are adjusted for. |
-| `web_url` | string | Canonical page on ipoguru.in — useful for attribution links. |
+| `web_url` | string | Canonical page on ipoguru.in - useful for attribution links. |
 
 **Request**
 
@@ -87,6 +89,8 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos"
       "display_name": "Varmora Granito",
       "type": "Mainboard",
       "sub_type": "Equity",
+      "sector": "Consumer Durables",
+      "industry": "Ceramics",
       "status": "Open",
       "is_listed": false,
       "logo": "https://www.ipoguru.in/storage/logos/varmora-granito-ipo.webp",
@@ -137,7 +141,7 @@ GET /api/v2/ipos/{slug}
 
 **Plan:** Free (every plan)
 
-The full document for one issue: timeline, issue terms, GMP, subscription summary and listing performance — plus the editorial sections on paid plans.
+The full document for one issue: timeline, issue terms, GMP, subscription summary and listing performance - plus the editorial sections on paid plans.
 
 **Parameters**
 
@@ -150,6 +154,7 @@ The full document for one issue: timeline, issue terms, GMP, subscription summar
 | Field | Type | Description |
 |---|---|---|
 | `stage / dates_tba` | string / boolean | As on `/ipos`. A `pre_rhp` issue has GMP and company details but null dates and price band. |
+| `sector / industry` | string\|null | As on `/ipos`: NSE / BSE classification, or IPO Guru's from the offer document before listing. |
 | `images` | object | `logo` and `feature` absolute URLs. |
 | `timeline` | object | `open_date`, `close_date`, `allotment_date`, `refund_date`, `credit_to_demat_date`, `listing_date`. |
 | `issue` | object | Size, price band (raw + parsed), face value, lot size, minimum investment, sale type, exchanges, `bse_scrip_code`, `nse_symbol`. |
@@ -344,7 +349,7 @@ The latest grey-market reading for a single issue.
 |---|---|---|
 | `gmp.price` | string\|null | Premium in ₹ over the cap price, as recorded. String, because the source publishes it as text. |
 | `gmp.percentage` | string\|null | Premium as a percentage of the cap price. |
-| `gmp.kostak` | string\|null | Kostak rate — the flat price paid for an application regardless of allotment. Tracked for featured issues only, so usually null. |
+| `gmp.kostak` | string\|null | Kostak rate - the flat price paid for an application regardless of allotment. Tracked for featured issues only, so usually null. |
 | `gmp.subject_to_sauda` | string\|null | Price paid for an application _conditional_ on allotment. Tracked for roughly 30 issues at a time. May contain multiple comma-separated figures exactly as published. |
 | `gmp.estimated_listing_price` | number\|null | `price_max + gmp.price`, precomputed. Arithmetic, not a forecast. |
 | `gmp.updated_at` | string\|null | UTC ISO-8601 timestamp of the reading. |
@@ -381,7 +386,7 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos/skyway
 
 **Notes**
 
-- A GMP of `"0"` is a real reading — the grey market priced it at nil. It is not a missing value. A missing value is `null`.
+- A GMP of `"0"` is a real reading - the grey market priced it at nil. It is not a missing value. A missing value is `null`.
 - Always surface `updated_at` to your users. A premium from yesterday evening looks identical to one from five minutes ago unless you show the stamp.
 
 
@@ -414,7 +419,7 @@ The archive behind the live number: a day-wise series on Standard, plus the intr
 | `summary.days` | integer | Number of daily points returned. |
 | `summary.points` | integer | Number of intraday points returned. `0` below Pro. |
 | `summary.issue_price` | number\|null | Cap price used for the derived listing estimates. |
-| `trend[]` | array | One point per day — that day’s last reading. Oldest first, ready to plot. |
+| `trend[]` | array | One point per day - that day’s last reading. Oldest first, ready to plot. |
 | `trend[].price_value` | number\|null | Numeric premium. Use this for maths; `price` is the raw string. |
 | `timeline[]` | array | **Pro.** Intraday points sampled at 11 AM, 5 PM and 10 PM IST, plus a trailing live reading on the current day. |
 | `timeline[].slot` | integer\|null | Hour of the slot (11, 17, 22). Null on the trailing live point. |
@@ -473,7 +478,7 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos/skyway
 
 **Notes**
 
-- A single IPO’s GMP history only spans its own bidding window — typically two to four weeks, 31 days at the outside. There is no multi-year series for one issue.
+- A single IPO’s GMP history only spans its own bidding window - typically two to four weeks, 31 days at the outside. There is no multi-year series for one issue.
 - Below Pro, `timeline` is an empty array rather than an absent key, so client code that iterates it needs no null check.
 
 
@@ -504,16 +509,16 @@ Bidding figures as they stand right now, as a category → sub-category tree.
 | Field | Type | Description |
 |---|---|---|
 | `summary` | object | Flat totals per category plus `applications` and freshness stamps. |
-| `applications_source` | string\|null | Where the application count came from — `boa` once basis of allotment is out, otherwise the exchange feed. |
+| `applications_source` | string\|null | Where the application count came from - `boa` once basis of allotment is out, otherwise the exchange feed. |
 | `categories[]` | array | Ordered QIB, NII, Retail, Employee, Shareholder, Anchor, Total. Categories with no data are omitted entirely. |
-| `categories[].key` | string | Stable machine key — see the category table below. |
+| `categories[].key` | string | Stable machine key - see the category table below. |
 | `categories[].times` | string\|null | Subscription in times, as published. |
 | `categories[].times_value` | number\|null | The same figure parsed to a number. |
-| `categories[].shares_offered / shares_applied` | string\|null | Share counts from the exchange book. Offered shares are as the exchange counts them during bidding, which for many issues is at the lower end of the price band — see `basis_of_allotment` for the final counts. QIB is net of anchor; for SME issues NII and Total are net of the market maker, whose shares are not open for bidding. |
+| `categories[].shares_offered / shares_applied` | string\|null | Share counts from the exchange book. Offered shares are as the exchange counts them during bidding, which for many issues is at the lower end of the price band - see `basis_of_allotment` for the final counts. QIB is net of anchor; for SME issues NII and Total are net of the market maker, whose shares are not open for bidding. |
 | `categories[].applications` | string\|null | Application count where the exchange reports it. Retail, NII, bNII, sNII and Total carry it during bidding; QIB is filled once the basis of allotment is out (the live exchange feed has no QIB count). |
 | `categories[].demand_crore` | number\|null | Rupee demand in ₹ crore: `shares_applied × demand_price ÷ 1,00,00,000`, 2dp. Present on sub-categories too. |
-| `categories[].sub_categories[]` | array | Finer buckets — FII, MF, bNII/sNII splits, cut-off vs price bids. |
-| `demand_price` | number\|null | Price the demand figures are worked at — the upper end of the price band, where cut-off bids are struck. |
+| `categories[].sub_categories[]` | array | Finer buckets - FII, MF, bNII/sNII splits, cut-off vs price bids. |
+| `demand_price` | number\|null | Price the demand figures are worked at - the upper end of the price band, where cut-off bids are struck. |
 | `basis_of_allotment` | object\|null | The registrar's final Basis of Allotment, kept apart from the bidding book. Null until allotment is published. `issue_price` (the full price), `total_shares_allotted` (final shares, anchor included), `source`, and `categories[]` keyed `QIB` (with anchor), `QIB_EX_ANCHOR`, `ANCHOR`, `NII`, `BNII`, `SNII`, `RETAIL`, `EMPLOYEE`, `SHAREHOLDER`, `TOTAL`, each with `price`, `times`, `applications`, `shares_applied`, `shares_allotted`, `allottees`, `amount_collected` and `allotment_chance_percent` (allottees ÷ applications). The `TOTAL` row's `price` is a blend when employees or shareholders got a discount; use `issue_price`. |
 | `qib_interest_cost` | object\|null | What it costs a QIB to fund its bid, per share allotted, over `days` (7): `price × qib_times × rate × days ÷ 365`. `funds_per_share` is the money blocked per share allotted; `rates[]` works it at 7–12% a year, with `cost_percent` of the price. Null until QIB bidding starts. |
 
@@ -587,10 +592,10 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos/skyway
 
 **Notes**
 
-- For Mainboard issues the consolidated NSE figure is used. Never add BSE and NSE numbers together — they are already consolidated, and summing them double-counts. BSE SME issues come from BSE and NSE SME issues from NSE.
+- For Mainboard issues the consolidated NSE figure is used. Never add BSE and NSE numbers together - they are already consolidated, and summing them double-counts. BSE SME issues come from BSE and NSE SME issues from NSE.
 - The bidding book and `basis_of_allotment` differ by design: the book counts bids before technical rejections and offered shares as the exchange states them during bidding; the allotment counts are final, at the issue price. A subscription multiple worked from `basis_of_allotment` will usually be a little different from the live `times`.
 - Empty strings appear in `times` where the exchange published a blank. Prefer `times_value`, which is `null` in that case.
-- `demand_crore` and `qib_interest_cost` are calculated by IPO Guru from the published share counts — the exchanges publish no rupee figures. `amount` is a legacy field and is always null; use `demand_crore`.
+- `demand_crore` and `qib_interest_cost` are calculated by IPO Guru from the published share counts - the exchanges publish no rupee figures. `amount` is a legacy field and is always null; use `demand_crore`.
 - `qib_interest_cost` is arithmetic, not advice: it shows the listing premium a fully leveraged QIB needs just to cover its funding, not whether to bid.
 
 
@@ -618,7 +623,7 @@ How the book built up, day by day across the bidding window.
 |---|---|---|
 | `count` | integer | Number of snapshots returned. |
 | `day_wise[]` | array | Oldest first. |
-| `day_wise[].day` | integer\|null | Bidding day number — 1 is the opening day. |
+| `day_wise[].day` | integer\|null | Bidding day number - 1 is the opening day. |
 | `day_wise[].date` | string | `YYYY-MM-DD`. |
 | `day_wise[].time` | string\|null | `HH:MM:SS` IST of the snapshot. |
 | `day_wise[].qib … total` | string\|null | Subscription in times per category at that moment. |
@@ -659,7 +664,7 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos/skyway
 
 **Notes**
 
-- One snapshot per bidding day, taken near the close of the exchange window — not a continuous intraday series.
+- One snapshot per bidding day, taken near the close of the exchange window - not a continuous intraday series.
 
 
 <a id="ep-anchors"></a>
@@ -686,7 +691,7 @@ Who was allotted in the anchor book, for how much, with a roll-up by fund house.
 |---|---|---|
 | `summary.total_anchors` | integer | Number of anchor entities allotted. |
 | `summary.total_amount_cr` | number | Total anchor book in ₹ crore. |
-| `summary.mutual_fund_count` | integer | How many allottees are mutual funds — a quality signal readers look for. |
+| `summary.mutual_fund_count` | integer | How many allottees are mutual funds - a quality signal readers look for. |
 | `summary.anchor_document` | string\|null | Link to the filed anchor allocation document, where available. |
 | `anchors[].name` | string\|null | Scheme or entity name as filed. |
 | `anchors[].group_entity` | string\|null | Parent fund house, used for the roll-up. |
@@ -768,7 +773,7 @@ Every tracked OFS, newest first, with its current subscription.
 |---|---|---|
 | `slug` | string | Identifier for the detail endpoint. |
 | `company / short_name` | string | Issuer. |
-| `category` | string\|null | Tranche — typically `Retail` or `Non-Retail`. An OFS runs as two tranches on consecutive days. |
+| `category` | string\|null | Tranche - typically `Retail` or `Non-Retail`. An OFS runs as two tranches on consecutive days. |
 | `status` | string | Effective status, computed from the offer dates. |
 | `open_date / close_date` | string\|null | ISO timestamps. |
 | `floor_price` | number\|null | Floor price in ₹. |
@@ -929,7 +934,7 @@ Every tracked unlisted company with its last traded price and 52-week band.
 | `isin` | string\|null | ISIN, useful for matching against your own instrument master. |
 | `logo` | string\|null | Absolute URL. |
 | `ltp` | number\|null | Last traded price in ₹ on the unlisted market. |
-| `ltp_updated_at` | string\|null | UTC ISO-8601 time we last refreshed the price (up to three times a day). Not the date of the quote — see `price_date`. |
+| `ltp_updated_at` | string\|null | UTC ISO-8601 time we last refreshed the price (up to three times a day). Not the date of the quote - see `price_date`. |
 | `price_date` | string\|null | Date of the quote at the source, `YYYY-MM-DD`. |
 | `price_source` | string | `unlistedzone` (scraped daily) or `manual` (entered by our team). |
 | `price_type` | string | Always `indicative_dealer_quote`: one indicative price per day from dealers, not an order book, so there is no bid/ask. |
@@ -938,7 +943,7 @@ Every tracked unlisted company with its last traded price and 52-week band.
 | `lot_size` | integer\|null | Minimum tradeable quantity. |
 | `min_investment` | number\|null | Where recorded. |
 | `implied_market_cap_cr` | number\|null | ₹ crore: `ltp` × shares outstanding. Null when the share count is not on file. |
-| `dealer_range` | object\|null | `low`, `high`, `median`, `dealers`, `date` — the latest quote from each dealer we track. Only present when at least two dealers quote the company; otherwise `null`. |
+| `dealer_range` | object\|null | `low`, `high`, `median`, `dealers`, `date` - the latest quote from each dealer we track. Only present when at least two dealers quote the company; otherwise `null`. |
 | `ipo_status` | string\|null | Coarse listing stage, kept for older integrations: `rumoured`, `drhp_filed`, `sebi_approved`, `ipo_announced`, `listed` or `cancelled`. |
 | `ipo_journey_status` | string\|null | Finer stage, derived from SEBI filings and the linked IPO: `rumoured`, `drhp_filed`, `sebi_review_done`, `sebi_approved`, `rhp_filed`, `ipo_announced`, `ipo_open`, `ipo_closed`, `listed`, `approval_lapsed`, `withdrawn` or `cancelled`. |
 
@@ -986,7 +991,7 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/unlisted"
 
 - Unlisted prices come from the grey/unlisted market and are indicative. They are not exchange-traded quotes and carry no regulatory backing.
 - Prices refresh at 09:00, 15:00 and 21:00 IST. Dealers usually move a quote at most once a day, and many names go days without a change.
-- A company drops out of this list once its IPO lists — it trades on the exchange from then on; use the IPO endpoints for it.
+- A company drops out of this list once its IPO lists - it trades on the exchange from then on; use the IPO endpoints for it.
 - Some companies have no current quote (`ltp` null, `is_stale` true) because no dealer is quoting them. They stay listed so your instrument master does not churn.
 
 
@@ -1022,7 +1027,7 @@ One company with its valuation snapshot, listing outlook and full price history.
 | `price.week_52_high / week_52_low` | number\|null | Computed from the stored series over the trailing year. |
 | `price.face_value / lot_size / min_investment` | mixed | Trading parameters. |
 | `price.dealer_range` | object\|null | Low / high / median of the latest quote from each dealer we track, with the dealer count and date. `null` unless at least two dealers quote it. |
-| `valuation` | object | `market_cap` (₹ crore), `market_cap_basis`, `shares_outstanding`, `p_e_ratio`, `p_b_ratio`, `roce` — frequently partial. |
+| `valuation` | object | `market_cap` (₹ crore), `market_cap_basis`, `shares_outstanding`, `p_e_ratio`, `p_b_ratio`, `roce` - frequently partial. |
 | `valuation.market_cap_basis` | string\|null | `ltp_x_shares_outstanding` when the market cap is computed from the live price, `manual` when it is a recorded figure. |
 | `ipo` | object | `outlook`, `status`, `journey_status`, `journey_label`, `ipo_url`, `anticipated_year`, `lockin_months`. |
 | `ipo.journey_status / journey_label` | string\|null | Where the company is in its listing journey (same values as `ipo_journey_status` in the list) and a human-readable label for it. |
@@ -1096,7 +1101,7 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/unlisted/ja
 - `days` returns the most recent N readings, then sorts them oldest-first for plotting.
 - The 52-week band is computed from the readings we hold, so on a recently added company it widens as history accumulates. After a split, bonus or other change of share basis, readings before it are left out of the band but stay in `price_history`.
 - A company whose IPO has listed returns `404`.
-- `valuation` fields are strings and often null — these are reported figures, not computed ones.
+- `valuation` fields are strings and often null - these are reported figures, not computed ones.
 
 
 ---
@@ -1120,7 +1125,7 @@ What this key is allowed to do, and how much of today is left. Answers most supp
 | Field | Type | Description |
 |---|---|---|
 | `name` | string | The client name on the key. |
-| `plan` | string | Plan _in force_ — this reads `free` if a paid plan has lapsed. |
+| `plan` | string | Plan _in force_ - this reads `free` if a paid plan has lapsed. |
 | `plan_label` | string | Display name. |
 | `expires_at` | string\|null | `YYYY-MM-DD`, or null for a plan that does not lapse. |
 | `lapsed` | boolean | True when a paid plan has expired and free limits are being applied. |
@@ -1171,7 +1176,7 @@ GET /api/v2/plans
 
 **Plan:** Free (every plan)
 
-The published plans, their prices and their scopes — read from the same config the API enforces.
+The published plans, their prices and their scopes - read from the same config the API enforces.
 
 **Response fields**
 

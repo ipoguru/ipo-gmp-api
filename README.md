@@ -56,7 +56,7 @@ More examples: [curl](examples/curl) · [Python](examples/python) · [JavaScript
 | Price / year | — | ₹990 | ₹2,990 | ₹4,990 |
 | Requests / day | 10 | 250 | 1,000 | 3,000 |
 | Requests / minute | 1 | 10 | 20 | 40 |
-| Best for | Try the API. IPO calendar, basic details and the current GMP. | Full IPO details and live GMP for a small site or app. | Day-wise GMP history, live subscription and anchor data. | The complete archive — intraday GMP, day-wise subscription, OFS and pre-IPO prices. |
+| Best for | Try the API. IPO calendar, basic details and the current GMP. | Full IPO details and live GMP for a small site or app. | Day-wise GMP history, live subscription and anchor data. | The complete archive - intraday GMP, day-wise subscription, OFS and pre-IPO prices. |
 
 Paying yearly gives 2 months free. Plans are paid by UPI inside the developer portal; you can upgrade at any time and pay only the difference. Need more throughput, webhooks or bulk history? [Contact us](mailto:info@ipoguru.in).
 
@@ -103,7 +103,7 @@ Check what your own key can do at any time with `GET /me`.
 | Method | Path | What it returns | From plan |
 |---|---|---|---|
 | `GET` | [`/ipos`](docs/endpoints.md#ep-ipos-list) | Every Mainboard and SME issue, newest first. This is the endpoint most integrations build their listing page on. | Free |
-| `GET` | [`/ipos/{slug}`](docs/endpoints.md#ep-ipo-detail) | The full document for one issue: timeline, issue terms, GMP, subscription summary and listing performance — plus the editorial sections on paid plans. | Free |
+| `GET` | [`/ipos/{slug}`](docs/endpoints.md#ep-ipo-detail) | The full document for one issue: timeline, issue terms, GMP, subscription summary and listing performance - plus the editorial sections on paid plans. | Free |
 
 **GMP**
 
@@ -140,7 +140,7 @@ Check what your own key can do at any time with `GET /me`.
 | Method | Path | What it returns | From plan |
 |---|---|---|---|
 | `GET` | [`/me`](docs/endpoints.md#ep-me) | What this key is allowed to do, and how much of today is left. Answers most support questions before they are asked. | Free |
-| `GET` | [`/plans`](docs/endpoints.md#ep-plans) | The published plans, their prices and their scopes — read from the same config the API enforces. | Free |
+| `GET` | [`/plans`](docs/endpoints.md#ep-plans) | The published plans, their prices and their scopes - read from the same config the API enforces. | Free |
 
 Full field-by-field reference: **[docs/endpoints.md](docs/endpoints.md)**. Errors, limits and headers: **[docs/errors-and-limits.md](docs/errors-and-limits.md)**.
 
