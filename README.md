@@ -161,6 +161,15 @@ IPO data by <a href="https://www.ipoguru.in/">IPO Guru</a>
 
 Keep it readable: not hidden with CSS, behind a click or shown to only some visitors. If the credit goes missing we will ask you to put it back, and a key may be paused if it stays off.
 
+## Versioning & changes
+
+v2 is a stable contract: build against it once and it keeps working.
+
+- **Fields are only added.** Within v2 we add fields, endpoints and filter values. We never rename or remove an existing field, and never change its type: a string stays a string, a number a number, an object an object. Read responses leniently and ignore keys you do not know.
+- **Breaking changes get a new name.** If a field ever has to change, the new form arrives under a new name beside the old one, and you get at least 14 days' notice by email first.
+- **Data corrections are emailed the same day.** When we correct wrong values, or the rule behind a value (such as when `status` turns `Closed`), the field keeps its name and type, and paid plans are emailed the same day.
+- **How you hear about changes.** Every change is listed in the changelog, newest first, and emailed to the address on your key while you are on a paid plan.
+
 ## Best practices
 
 - **Cache on your side.** GMP moves a few times a day; subscription follows exchange releases. A 5–15 minute cache costs your users nothing and cuts quota use a lot.

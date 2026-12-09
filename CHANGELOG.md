@@ -3,6 +3,41 @@
 
 Changes to the v2 API, newest first. Watch this repository (Watch → Custom → Releases) to hear about new ones.
 
+Within v2, fields are only added: never renamed, removed or retyped. See [Versioning & changes](README.md#versioning--changes).
+
+## 2026-12-09 · Notice: Compatibility promise for v2, and every change by email
+
+From today the v2 response format only grows: existing fields keep their name and type, and paid plans get an email about every change.
+
+- Within v2 we add fields, endpoints and filter values, and never rename or remove a field or change its type. Ignore keys you do not know and your integration keeps working.
+- If a field ever has to change, the new form arrives under a new name beside the old one, with at least 14 days' notice by email first.
+- Data corrections (wrong values, or the rule behind a value) keep the field's name and type and are emailed to paid plans the same day.
+- Every response shape is now checked by an automated contract test, so an accidental rename, removal or type change is caught.
+
+See: [Versioning & changes](https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-versioning)
+
+## 2026-12-09 · Fixed: status turns Closed when bidding ends at 5 PM
+
+Reported by an API client: an issue closing today stayed Open until midnight. It now reads Closed from the moment bidding ends on the close date.
+
+- `status` on `/ipos`, `/ipos/{slug}` and `/gmp` reads `Closed` from 5:00 PM IST on the close date, when exchange bidding ends, not from the next day. An issue given a longer window by the exchanges (Jio Platforms bid 9 AM to 7 PM) closes at the end of its own window.
+- The `status=open` and `status=closed` filters on `/ipos`, and `status=open` on `/gmp`, turn over at the same moment, so a filtered list always agrees with the `status` field.
+- `/gmp?status=open` and `status=upcoming` now follow the price band rule from 3 December: an issue past its open date without a price band is upcoming, as its `status` already said.
+- `shares_offered.qib`, `.nii` and `.retail` on `/ipos/{slug}` read a reservation percentage as a share count for 28 older issues (Wakefit's 75% QIB quota came out as `75` shares). They now come from the exchange book or the offer document, or are `null` when neither has them.
+
+See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /ipos/{slug}](docs/endpoints.md#ep-ipo-detail) · [GET /gmp](docs/endpoints.md#ep-gmp-all)
+
+## 2026-12-06 · Improved: Old slugs keep working after a rename
+
+When a company name is corrected its slug can change, and requests with the old slug used to return 404. They now return the same IPO under its current slug.
+
+- `/ipos/{slug}` and every sub-resource (`/gmp`, `/gmp/history`, `/subscription`, `/subscription/history`, `/anchors`) answer `200` for a slug that has been renamed. Example: `sjp-ultrasonics-sme-ipo` now returns `sjp-ultrasonic-sme-ipo`.
+- The response carries the current slug in `data.slug`. When it differs from the slug you sent, store the new one. Nothing else in the response changes.
+- `/unlisted/{slug}` follows renames the same way.
+- A slug that never existed is still a `404`.
+
+See: [GET /ipos/{slug}](docs/endpoints.md#ep-ipo-detail) · [GET /unlisted/{slug}](docs/endpoints.md#ep-unlisted-detail)
+
 ## 2026-12-03 · Fixed: Confirmed dates only, and post-issue dates that follow the close
 
 Reported by an API client: Integris Medtech showed as open on dates that had not been announced, and after its dates moved, its allotment and refund dates stayed on the old schedule.

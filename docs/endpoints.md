@@ -33,7 +33,7 @@ Every Mainboard and SME issue, newest first. This is the endpoint most integrati
 | Name | Type | | Description |
 |---|---|---|---|
 | `type` | string | Optional | `mainboard` or `sme` (case-insensitive). Omit for both boards. |
-| `status` | string | Optional | `open`, `upcoming`, `closed` or `listed`. Case-insensitive; any other value returns `422`. `upcoming` means an open date after today, plus pre-RHP mainboard issues whose dates are not yet announced (`dates_tba: true`). |
+| `status` | string | Optional | `open`, `upcoming`, `closed` or `listed`. Case-insensitive; any other value returns `422`. `upcoming` means an open date after today, plus pre-RHP mainboard issues whose dates are not yet announced (`dates_tba: true`). `open` and `closed` turn over when bidding ends on the close date (5:00 PM IST), matching `status`. |
 | `search` | string | Optional | Matches company name, display name or slug (partial, case-insensitive). |
 | `months` | integer | Optional | Only issues that opened within the last N months. Defaults to `3` (no limit when `search` is given); pass `0` for no date limit. |
 | `limit` | integer | Optional | Cap the number of rows returned. Applied per board, then to the merged result. |
@@ -42,14 +42,14 @@ Every Mainboard and SME issue, newest first. This is the endpoint most integrati
 
 | Field | Type | Description |
 |---|---|---|
-| `slug` | string | Stable identifier. Use it for every other IPO endpoint - never the name. |
+| `slug` | string | Identifier. Use it for every other IPO endpoint - never the name. It rarely changes; when it does, the old slug keeps working (see [/ipos/{slug}](endpoints.md#ep-ipo-detail)). |
 | `name` | string | Legal-ish company name as IPO Guru records it. |
 | `display_name` | string | Shorter name for UI. Falls back to `name`. |
 | `type` | string | `Mainboard` or `SME`. |
 | `sub_type` | string\|null | Instrument - usually `Equity`. |
 | `sector` | string\|null | Sector from the NSE / BSE industry classification, e.g. `Capital Goods`. For an issue not yet listed, IPO Guru classifies it from the offer document until the exchange does. Null if not classified yet. |
 | `industry` | string\|null | Basic industry within the sector, e.g. `Packaging`. Same source as `sector`. |
-| `status` | string | `Upcoming`, `Open` or `Closed`, computed against today in IST. `Open` needs a price band: an issue past its open date without one stays `Upcoming`. |
+| `status` | string | `Upcoming`, `Open` or `Closed`, computed at the time of the request in IST. `Closed` from the end of bidding on the close date: 5:00 PM IST, or the end of a longer window the exchanges allowed that issue. `Open` needs a price band: an issue past its open date without one stays `Upcoming`. |
 | `stage` | string | `live`, or `pre_rhp` for a mainboard issue already quoted in the grey market whose RHP dates are not yet announced. |
 | `dates_tba` | boolean | True when no open date is set yet. Dates, price band and lot size are then null. Dates are published once the RHP is filed with SEBI or the price band is announced, never earlier. |
 | `is_listed` | boolean | True once the listing date has passed. |
@@ -248,6 +248,7 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos/skyway
 - On the Free plan the response omits `lot_calculator`, `reservation`, `shares_offered`, `company`, `contacts` and `documents`, and adds a `locked` block naming them. It is still a `200`, not a `402`.
 - `company.financials` and `objects_of_issue` carry a `text` fallback when the underlying value is prose rather than structured data. Check `rows`/`items` first, then `text`.
 - SME issues have no `kpis` column upstream, so that array is empty for them.
+- A slug can change when a company name is corrected. A request with the old slug still returns `200`, here and on every `/ipos/{slug}/...` endpoint, with the issue under its current `slug`. When `data.slug` differs from the slug you sent, store the new one.
 
 
 ---
@@ -271,14 +272,14 @@ Grey Market Premium for every open and upcoming issue in a single call. Built so
 | Name | Type | | Description |
 |---|---|---|---|
 | `type` | string | Optional | `mainboard` or `sme` (case-insensitive). |
-| `status` | string | Optional | `open` or `upcoming` (case-insensitive; any other value returns `422`). |
+| `status` | string | Optional | `open` or `upcoming` (case-insensitive; any other value returns `422`). Same rules as `status` on `/ipos`: open needs a price band and ends at 5:00 PM IST on the close date. |
 
 **Response fields**
 
 | Field | Type | Description |
 |---|---|---|
 | `slug / name / type` | string | Identity of the issue. |
-| `status` | string | Upcoming / Open / Closed. |
+| `status` | string | Upcoming / Open / Closed, as on `/ipos`: Closed from 5:00 PM IST on the close date. |
 | `stage / dates_tba` | string / boolean | `pre_rhp` + `true` for an issue quoted before its dates are announced; these lead the list. |
 | `price_band` | string\|null | As published. |
 | `issue_price` | string\|null | Final issue price where fixed. |
@@ -1102,6 +1103,7 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/unlisted/ja
 - The 52-week band is computed from the readings we hold, so on a recently added company it widens as history accumulates. After a split, bonus or other change of share basis, readings before it are left out of the band but stay in `price_history`.
 - A company whose IPO has listed returns `404`.
 - `valuation` fields are strings and often null - these are reported figures, not computed ones.
+- If a company is renamed, its old slug still returns `200` with the company under its current `slug`.
 
 
 ---
