@@ -5,6 +5,59 @@ Changes to the v2 API, newest first. Watch this repository (Watch → Custom →
 
 Within v2, fields are only added: never renamed, removed or retyped. See [Versioning & changes](README.md#versioning--changes).
 
+## 2026-12-25 · Fixed: Past days with bids no longer read 0 in SME subscription history
+
+Some past days in the day-wise subscription history (Pro) showed 0 although bids had come in. The figures are corrected; no field was added, renamed or removed.
+
+- This affected 29 SME issues that were open between March and December 2026. We had saved the bids for those days but not the shares on offer, so the multiple was stored as `0`. Example: Clay Craft India `total` now reads 2.40x on day 1 and 8.43x on day 2, and Papadmalji Agro Foods `qib` reads 86.85x on all three days.
+- If a multiple is ever missing for a day that had bids, the history now sends `null`, not `0`.
+- If you store day-wise history for SME issues, please fetch it again for issues that opened from March 2026.
+
+See: [GET /ipos/{slug}/subscription/history](docs/endpoints.md#ep-subscription-history)
+
+## 2026-12-24 · Fixed: Zero or missing, update times after the close, and withdrawn issues
+
+Reported by an API client who checks our figures against the exchange documents. Some values were misleading. They are corrected; no field was added, renamed or removed.
+
+- A subscription of `0` now always means shares were on offer and nobody bid. Where a category had nothing on offer, or we hold no figure, the value is `null` (it was `0`, `-` or blank). This applies to `subscription_total` on `/ipos`, `subscription_summary` on `/ipos/{slug}`, and `summary`, `times` and `times_value` on `/ipos/{slug}/subscription` and its `/history`. Most often it is `employee` and `shareholder`.
+- `updated_at` and `updated_at_label` beside the subscription figures are the time bidding was last read. Allotment data and corrections used to move them days after the close. They are `null` for issues where the reading time is not known.
+- A withdrawn issue reads `status` `Closed` and `is_listed` `false` on `/ipos/{slug}`, whatever its dates were, and stays out of the `/ipos` list. Three withdrawn SME issues read as listed once their planned listing date passed: Twinkle Papers, Sri Priyanka Geo Commex and Saffron Speciality Papers.
+- `employee_discount` always reads like `Rs 11.00 per share`, or is `null`. 22 issues had other text such as `NA`; Aequs (₹11), Nephrocare (₹41) and GenXAI Analytics (₹10) were missing their discount.
+- `issue_price` and `issue_size` no longer contain `₹` or `Cr.` (5 and 33 issues). They are still strings.
+- The docs now say what these fields hold: `issue_price` is the top of the price band until the price is final, `bse_scrip_code` is usually the temporary bidding number and not the 6-digit scrip code, and `nse_symbol` carries an exchange suffix.
+
+See: [GET /ipos/{slug}](docs/endpoints.md#ep-ipo-detail) · [GET /ipos/{slug}/subscription](docs/endpoints.md#ep-subscription) · [GET /ipos](docs/endpoints.md#ep-ipos-list)
+
+## 2026-12-22 · Notice: IPO GMP is no longer provided in the API
+
+After SEBI's advisories on grey market premium, we have stopped giving IPO GMP updates in the API. Every GMP value is now null, on all plans, in v1 and v2.
+
+- The `gmp` block on `/ipos` and `/ipos/{slug}` is still there with the same keys. `price`, `percentage`, `kostak`, `subject_to_sauda`, `estimated_listing_price`, `updated_at` and `updated_at_label` are always `null`.
+- `/gmp` and `/ipos/{slug}/gmp` still answer `200` with the same null block. `/ipos/{slug}/gmp/history` answers with empty `trend` and `timeline` lists. They still count against your quota, so please stop calling them.
+- The `gmp`, `gmp_history` and `gmp_intraday` scopes are gone from every plan, and `gmp_history_days` on `/me` and `/plans` is `0`.
+- What to do: hide GMP in your website or app, or make sure it copes with `null`. Do not show `null` as a GMP of ₹0.
+- Nothing else changes. Your API key, dates, price band, subscription, anchors, OFS and pre-IPO prices work as before.
+
+See: [Retired: GMP](https://www.ipoguru.in/ipo-data-developer-api#doc-retired) · [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /ipos/{slug}](docs/endpoints.md#ep-ipo-detail)
+
+## 2026-12-22 · Notice: API v3 is coming soon
+
+We are working on API v3, with more IPO data, more insights and more features.
+
+- We will email you when it is ready. You do not need to do anything now: keep using v2 with your current key.
+
+## 2026-12-21 · Fixed: InvIT and REIT issues are now in the API
+
+Reported by an API client: NDR InvIT Trust opened on 18 December and was missing from the API. InvIT and REIT public issues are now picked up from the exchange's own issue list.
+
+- InvIT and REIT public issues appear on `/ipos` and `/ipos/{slug}` like any main board issue, with `type` `Mainboard` and `sub_type` `Trust`. Added today: `ndr-invit-trust-ipo` (open till 22 December) and `cube-highways-trust-ipo` (listed on 31 July 2026).
+- A trust issue lists within six working days of the close, not three. Until the exchange confirms its dates, `allotment_date` is T+3, `refund_date` and `credit_to_demat_date` are T+4 and `listing_date` is T+6 trading days after the close.
+- A trust issue has no retail or HNI categories. Its `lot_calculator` carries one `Minimum` tier (same keys as before; `shares` counts units), and its retail subscription figures are `null`.
+- Raajmarg Infra Investment Trust InvIT now reads `sub_type` `Trust`. It was `Equity`.
+- A new check compares our issues with the exchange's list of open and upcoming issues, so a missing one is flagged to us the same day.
+
+See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /ipos/{slug}](docs/endpoints.md#ep-ipo-detail)
+
 ## 2026-12-09 · Notice: Compatibility promise for v2, and every change by email
 
 From today the v2 response format only grows: existing fields keep their name and type, and paid plans get an email about every change.
@@ -14,7 +67,7 @@ From today the v2 response format only grows: existing fields keep their name an
 - Data corrections (wrong values, or the rule behind a value) keep the field's name and type and are emailed to paid plans the same day.
 - Every response shape is now checked by an automated contract test, so an accidental rename, removal or type change is caught.
 
-See: [Versioning & changes](https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-versioning)
+See: [Versioning & changes](https://www.ipoguru.in/ipo-data-developer-api#doc-versioning)
 
 ## 2026-12-09 · Fixed: status turns Closed when bidding ends at 5 PM
 
@@ -25,7 +78,7 @@ Reported by an API client: an issue closing today stayed Open until midnight. It
 - `/gmp?status=open` and `status=upcoming` now follow the price band rule from 3 December: an issue past its open date without a price band is upcoming, as its `status` already said.
 - `shares_offered.qib`, `.nii` and `.retail` on `/ipos/{slug}` read a reservation percentage as a share count for 28 older issues (Wakefit's 75% QIB quota came out as `75` shares). They now come from the exchange book or the offer document, or are `null` when neither has them.
 
-See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /ipos/{slug}](docs/endpoints.md#ep-ipo-detail) · [GET /gmp](docs/endpoints.md#ep-gmp-all)
+See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /ipos/{slug}](docs/endpoints.md#ep-ipo-detail) · [GET /gmp (retired)](https://www.ipoguru.in/ipo-data-developer-api#doc-retired)
 
 ## 2026-12-06 · Improved: Old slugs keep working after a rename
 
@@ -108,7 +161,7 @@ Sign in with your mobile number to manage your key yourself - no email back-and-
 - Regenerate your key yourself if it leaks (up to 3 times a day). The old key stops working at once.
 - New keys look like `ipoguru_` followed by 40 characters. Existing `ipo_` keys keep working unchanged - nothing to do.
 
-See: [Authentication](https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-auth)
+See: [Authentication](https://www.ipoguru.in/ipo-data-developer-api#doc-auth)
 
 ## 2026-10-13 · New · Free+: Pre-RHP IPOs: see mainboard issues before their dates are announced
 
@@ -118,7 +171,7 @@ Mainboard IPOs that already trade in the grey market but have no RHP or dates ye
 - New fields `stage` (`pre_rhp` or `live`) and `dates_tba` (`true` while the dates are not out). Date fields are `null` for these rows - handle that.
 - `/ipos?status=upcoming` includes them, so an "upcoming IPOs" screen built on it fills itself earlier.
 
-See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /gmp](docs/endpoints.md#ep-gmp-all)
+See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [GET /gmp (retired)](https://www.ipoguru.in/ipo-data-developer-api#doc-retired)
 
 ## 2026-10-13 · New · Standard+: Subscription in rupees, plus the QIB funding cost
 
@@ -151,7 +204,7 @@ Filters now either do what you asked or tell you why they cannot.
 - `/ipos?search=` searches the whole archive - the default 3-month window is skipped when you search. Use `months=0` for no date limit without a search.
 - `/unlisted?search=` also matches ISIN.
 
-See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [Errors](https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-errors)
+See: [GET /ipos](docs/endpoints.md#ep-ipos-list) · [Errors](https://www.ipoguru.in/ipo-data-developer-api#doc-errors)
 
 ## 2026-10-06 · Fixed · Pro+: Pre-IPO quotes: provenance and accurate 52-week range
 
@@ -171,7 +224,7 @@ See: [GET /unlisted](docs/endpoints.md#ep-unlisted-list)
 - The error body carries `v2_base_url` and a link to the plans, so a client can surface it.
 - v1 and v2 keep separate counters, so moving does not touch your v2 quota.
 
-See: [Base URL & authentication](https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-auth)
+See: [Base URL & authentication](https://www.ipoguru.in/ipo-data-developer-api#doc-auth)
 
 ## 2026-09-24 · New · Pro+: Pre-IPO (unlisted) share prices
 
@@ -192,4 +245,4 @@ A clean, plan-based API for Indian IPO data: Free, Basic, Standard and Pro, each
 - Offer For Sale issues with the live exchange bid book (Pro).
 - `/me` returns your plan, scopes, limits and today's usage; a call outside your plan returns `402` with the cheapest plan that unlocks it in `upgrade_to`.
 
-See: [Plans & scopes](https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-scopes) · [GET /me](docs/endpoints.md#ep-me)
+See: [Plans & scopes](https://www.ipoguru.in/ipo-data-developer-api#doc-scopes) · [GET /me](docs/endpoints.md#ep-me)

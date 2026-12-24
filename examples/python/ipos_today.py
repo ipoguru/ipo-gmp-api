@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Print the current GMP for every open and upcoming IPO. Works on the Free plan.
+"""Print every open and upcoming IPO: dates, price band and lot size. Works on the Free plan.
 
     export IPOGURU_API_KEY=your_key_here
-    python3 gmp_today.py            # open + upcoming
-    python3 gmp_today.py sme        # SME issues only
+    python3 ipos_today.py            # open + upcoming
+    python3 ipos_today.py sme        # SME issues only
 
 Standard library only, no pip install needed (Python 3.8+).
 """
@@ -61,28 +61,24 @@ def main():
     if len(sys.argv) > 1:
         params["type"] = sys.argv[1]  # mainboard | sme
 
-    result = api_get("/gmp", params)
-    rows = result["data"]
+    result = api_get("/ipos", params)
+    # The list also holds recently closed issues, so keep only the live ones.
+    rows = [ipo for ipo in result["data"] if ipo["status"] in ("Open", "Upcoming")]
 
-    if not rows:
+    if rows:
+        print(f"{'IPO':<34} {'Board':<9} {'Status':<9} {'Opens':<10} {'Closes':<10} {'Band':<11} {'Lot':>6} {'Min. amount':>12}")
+        for ipo in rows:
+            amount = ipo.get("min_investment")
+            print(
+                f"{ipo['name'][:33]:<34} {ipo['type']:<9} {ipo['status']:<9} "
+                f"{(ipo.get('open_date') or 'TBA'):<10} {(ipo.get('close_date') or 'TBA'):<10} "
+                f"{(ipo.get('price_band') or 'TBA'):<11} {(ipo.get('lot_size') or '-'):>6} "
+                f"{f'₹{amount:,.0f}' if amount is not None else '-':>12}"
+            )
+        print(f"\n{len(rows)} IPOs on the {result['plan']} plan.")
+    else:
         print("No open or upcoming IPOs right now.")
-        return
 
-    print(f"{'IPO':<34} {'Board':<9} {'Status':<9} {'Band':<11} {'GMP':>7} {'GMP %':>7} {'Est. listing':>12}  Updated")
-    for ipo in rows:
-        gmp = ipo["gmp"] or {}
-        price = gmp.get("price")
-        pct = gmp.get("percentage")
-        est = gmp.get("estimated_listing_price")
-        print(
-            f"{ipo['name'][:33]:<34} {ipo['type']:<9} {ipo['status']:<9} {(ipo.get('price_band') or 'TBA'):<11} "
-            f"{('₹' + price) if price is not None else '-':>7} "
-            f"{(pct + '%') if pct is not None else '-':>7} "
-            f"{('₹' + str(est)) if est is not None else '-':>12}  "
-            f"{gmp.get('updated_at_label') or '-'}"
-        )
-
-    print(f"\n{len(rows)} IPOs on the {result['plan']} plan. GMP is an unofficial grey-market indicator, not investment advice.")
     print("IPO data by IPO Guru: https://www.ipoguru.in/")
 
 

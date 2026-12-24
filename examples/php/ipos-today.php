@@ -1,10 +1,10 @@
 <?php
 /**
- * Print the current GMP for every open and upcoming IPO. Works on the Free plan.
+ * Print every open and upcoming IPO: dates, price band and lot size. Works on the Free plan.
  *
  *   export IPOGURU_API_KEY=your_key_here
- *   php gmp-today.php            # open + upcoming
- *   php gmp-today.php sme        # SME issues only
+ *   php ipos-today.php            # open + upcoming
+ *   php ipos-today.php sme        # SME issues only
  *
  * PHP 7.4+ with the curl extension.
  */
@@ -70,26 +70,27 @@ function ipoguru_get(string $path, array $params = []): array
 }
 
 $params = isset($argv[1]) ? ['type' => $argv[1]] : [];
-$result = ipoguru_get('/gmp', $params);
+$result = ipoguru_get('/ipos', $params);
 
-if (!$result['data']) {
+// The list also holds recently closed issues, so keep only the live ones.
+$rows = array_filter($result['data'], fn ($ipo) => in_array($ipo['status'], ['Open', 'Upcoming'], true));
+
+if (!$rows) {
     echo "No open or upcoming IPOs right now.\n";
 }
 
-foreach ($result['data'] as $ipo) {
-    $gmp = $ipo['gmp'] ?? [];
+foreach ($rows as $ipo) {
     printf(
-        "%-34s %-9s %-9s %-11s GMP %-8s %-8s est. %-9s %s\n",
+        "%-34s %-9s %-9s %-10s to %-10s  %-11s lot %-6s min. %s\n",
         mb_substr($ipo['name'], 0, 33),
         $ipo['type'],
         $ipo['status'],
+        $ipo['open_date'] ?? 'TBA',
+        $ipo['close_date'] ?? 'TBA',
         $ipo['price_band'] ?? 'TBA',
-        isset($gmp['price']) ? '₹' . $gmp['price'] : '-',
-        isset($gmp['percentage']) ? $gmp['percentage'] . '%' : '-',
-        isset($gmp['estimated_listing_price']) ? '₹' . $gmp['estimated_listing_price'] : '-',
-        $gmp['updated_at_label'] ?? '-'
+        $ipo['lot_size'] ?? '-',
+        isset($ipo['min_investment']) ? '₹' . number_format($ipo['min_investment']) : '-'
     );
 }
 
-echo "\nGMP is an unofficial grey-market indicator, not investment advice.\n";
-echo "IPO data by IPO Guru: https://www.ipoguru.in/\n";
+echo "\nIPO data by IPO Guru: https://www.ipoguru.in/\n";

@@ -4,5 +4,5 @@ contact_links:
     url: mailto:info@ipoguru.in
     about: Payments, upgrades, key problems. Please don't post account details in a public issue.
   - name: Live API docs and pricing
-    url: https://www.ipoguru.in/ipo-gmp-details-developer-api
+    url: https://www.ipoguru.in/ipo-data-developer-api
     about: The official developer page.

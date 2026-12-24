@@ -1,8 +1,8 @@
-// Print the current GMP for every open and upcoming IPO. Works on the Free plan.
+// Print every open and upcoming IPO: dates, price band and lot size. Works on the Free plan.
 //
 //   export IPOGURU_API_KEY=your_key_here
-//   node gmp-today.mjs            # open + upcoming
-//   node gmp-today.mjs sme        # SME issues only
+//   node ipos-today.mjs            # open + upcoming
+//   node ipos-today.mjs sme        # SME issues only
 //
 // Node 18+ (built-in fetch), no npm install needed.
 // Run this on a server. Never ship your API key in browser or mobile-app code.
@@ -48,24 +48,25 @@ async function apiGet(path, params = {}) {
 const params = process.argv[2] ? { type: process.argv[2] } : {};
 
 try {
-  const result = await apiGet('/gmp', params);
+  const result = await apiGet('/ipos', params);
+  // The list also holds recently closed issues, so keep only the live ones.
+  const rows = result.data.filter((ipo) => ['Open', 'Upcoming'].includes(ipo.status));
 
-  if (result.data.length === 0) {
+  if (rows.length === 0) {
     console.log('No open or upcoming IPOs right now.');
   } else {
     console.table(
-      result.data.map((ipo) => ({
+      rows.map((ipo) => ({
         IPO: ipo.name,
         Board: ipo.type,
         Status: ipo.status,
+        Opens: ipo.open_date ?? 'TBA',
+        Closes: ipo.close_date ?? 'TBA',
         Band: ipo.price_band ?? 'TBA',
-        GMP: ipo.gmp?.price != null ? `₹${ipo.gmp.price}` : '-',
-        'GMP %': ipo.gmp?.percentage != null ? `${ipo.gmp.percentage}%` : '-',
-        'Est. listing': ipo.gmp?.estimated_listing_price ?? '-',
-        Updated: ipo.gmp?.updated_at_label ?? '-',
+        Lot: ipo.lot_size ?? '-',
+        'Min. amount': ipo.min_investment != null ? `₹${ipo.min_investment}` : '-',
       })),
     );
-    console.log('GMP is an unofficial grey-market indicator, not investment advice.');
   }
   console.log('IPO data by IPO Guru: https://www.ipoguru.in/');
 } catch (err) {

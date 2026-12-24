@@ -14,12 +14,12 @@ export IPOGURU_API_KEY=your_key_here
 # What can my key do, and how much of today's quota is left?
 curl -s -H "X-API-KEY: $IPOGURU_API_KEY" https://www.ipoguru.in/api/v2/me | jq
 
-# Current GMP for every open IPO
-curl -s -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/gmp?status=open" | jq
+# Every open IPO
+curl -s -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos?status=open" | jq
 
-# Upcoming SME IPOs: name, price band, GMP
+# Upcoming SME IPOs: name, open date, price band
 curl -s -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos?type=sme&status=upcoming" \
-  | jq -r '.data[] | [.name, .price_band, .gmp.price] | @tsv'
+  | jq -r '.data[] | [.name, .open_date, .price_band] | @tsv'
 
 # Find an IPO's slug by name, then fetch its detail page
 curl -s -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos?search=skyways" | jq -r '.data[].slug'
@@ -32,10 +32,6 @@ curl -s -H "X-API-KEY: $IPOGURU_API_KEY" https://www.ipoguru.in/api/v2/ipos/skyw
 # Live subscription by category (QIB / NII / Retail ...)
 curl -s -H "X-API-KEY: $IPOGURU_API_KEY" https://www.ipoguru.in/api/v2/ipos/skyways-air-services-ipo/subscription \
   | jq -r '.data.categories[] | [.label, .times] | @tsv'
-
-# Day-wise GMP trend, ready to chart
-curl -s -H "X-API-KEY: $IPOGURU_API_KEY" https://www.ipoguru.in/api/v2/ipos/skyways-air-services-ipo/gmp/history \
-  | jq -r '.data.trend[] | [.date, .price_value] | @csv'
 
 # Anchor investors grouped by fund house
 curl -s -H "X-API-KEY: $IPOGURU_API_KEY" https://www.ipoguru.in/api/v2/ipos/skyways-air-services-ipo/anchors \

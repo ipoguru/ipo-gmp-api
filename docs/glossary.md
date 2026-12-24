@@ -5,11 +5,9 @@ Indian primary-market terms, for developers integrating from outside the market.
 
 | Term | Meaning |
 |---|---|
-| GMP | Grey Market Premium: the unofficial price at which an IPO application or share trades before listing. Indicative sentiment, not a regulated quote. |
-| Kostak | A flat price paid for an IPO application, payable whether or not it gets an allotment. |
-| Subject to Sauda | A price paid for an application only if it gets an allotment. Usually higher than kostak. |
+| GMP | Grey Market Premium: an unofficial, unregulated price quoted for IPO shares before listing. The API does not provide it: every GMP value is `null` since 22 December 2026. |
 | Mainboard vs SME | Mainboard issues list on the main NSE/BSE platform; SME issues list on NSE Emerge or BSE SME, with smaller sizes and larger lots. |
-| Pre-RHP | A mainboard issue already quoted in the grey market before its Red Herring Prospectus dates are announced. The API returns `stage: "pre_rhp"` and `dates_tba: true`. |
+| Pre-RHP | A mainboard issue whose Red Herring Prospectus dates are not announced yet. The API returns `stage: "pre_rhp"` and `dates_tba: true`. |
 | QIB | Qualified Institutional Buyers: banks, insurers, mutual funds and FIIs. |
 | NII / HNI | Non-Institutional Investors, applying above ₹2 lakh. Split into sNII (₹2–10 lakh) and bNII (above ₹10 lakh). |
 | RII / Retail | Retail Individual Investors, capped at ₹2 lakh per application. |

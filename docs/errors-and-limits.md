@@ -55,7 +55,7 @@ Example `402`:
   "required_scope": "subscription",
   "your_plan": "free",
   "upgrade_to": "standard",
-  "upgrade": "https://www.ipoguru.in/ipo-gmp-details-developer-api#pricing"
+  "upgrade": "https://www.ipoguru.in/ipo-data-developer-api#pricing"
 }
 ```
 

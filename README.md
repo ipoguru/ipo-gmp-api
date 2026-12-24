@@ -1,16 +1,17 @@
 <!-- Generated from the live API reference. Edit the source on the server and re-run the export, not this file. -->
-# IPO Guru API: IPO GMP, subscription & IPO calendar data for India
+# IPO Guru API: IPO calendar, live subscription & IPO data for India
 
-![IPO Guru API: IPO GMP, subscription and IPO calendar data for Indian IPOs](assets/ipo-gmp-api.jpg)
+![IPO Guru API: IPO calendar, live subscription and IPO details for Indian IPOs](assets/ipo-guru-api.jpg)
 
-A REST API for Indian IPO data: **grey market premium (GMP)**, **live subscription** by category, the **IPO calendar** for Mainboard and SME issues, **anchor investors**, **Offer For Sale (OFS)** bids and **unlisted / pre-IPO share prices**.
+A REST API for Indian IPO data: the **IPO calendar** for Mainboard and SME issues, **live subscription** by category, **anchor investors**, **Offer For Sale (OFS)** bids and **unlisted / pre-IPO share prices**.
 
 This repository holds the public documentation, an [OpenAPI spec](openapi.json) and ready-to-run examples. The API itself is served from `https://www.ipoguru.in/api/v2`.
 
-- **Free plan:** IPO calendar, IPO details and current GMP, no card needed.
-- **Paid plans** from ₹99/month for full details, GMP history, live subscription, anchors, OFS and pre-IPO prices.
+- **Free plan:** IPO calendar and basic IPO details, no card needed.
+- **Paid plans** from ₹99/month for full details, live subscription, anchors, OFS and pre-IPO prices.
+- **No GMP:** grey market premium is not provided on any plan since 22 December 2026. See the [changelog](CHANGELOG.md).
 - **Get a key:** [Free sign-up in the developer portal](https://www.ipoguru.in/developer/login) (mobile OTP, takes a minute).
-- **Pricing & live docs:** [ipoguru.in/ipo-gmp-details-developer-api](https://www.ipoguru.in/ipo-gmp-details-developer-api)
+- **Pricing & live docs:** [ipoguru.in/ipo-data-developer-api](https://www.ipoguru.in/ipo-data-developer-api)
 
 ## Quick start
 
@@ -18,10 +19,10 @@ This repository holds the public documentation, an [OpenAPI spec](openapi.json) 
 2. Send it in the `X-API-KEY` header:
 
 ```bash
-curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/gmp?status=open"
+curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/ipos?status=open"
 ```
 
-3. You get JSON like this:
+3. You get JSON like this (trimmed):
 
 ```json
 {
@@ -34,13 +35,12 @@ curl -H "X-API-KEY: $IPOGURU_API_KEY" "https://www.ipoguru.in/api/v2/gmp?status=
       "name": "Varmora Granito",
       "type": "Mainboard",
       "status": "Open",
+      "open_date": "2026-09-22",
+      "close_date": "2026-09-24",
+      "listing_date": "2026-09-29",
       "price_band": "140-148",
-      "gmp": {
-        "price": "7.5",
-        "percentage": "5.07",
-        "estimated_listing_price": 155.5,
-        "updated_at_label": "22 Sep 2026, 12:36 PM IST"
-      }
+      "lot_size": 101,
+      "min_investment": 14948
     }
   ]
 }
@@ -56,7 +56,7 @@ More examples: [curl](examples/curl) · [Python](examples/python) · [JavaScript
 | Price / year | — | ₹990 | ₹2,990 | ₹4,990 |
 | Requests / day | 10 | 250 | 1,000 | 3,000 |
 | Requests / minute | 1 | 10 | 20 | 40 |
-| Best for | Try the API. IPO calendar, basic details and the current GMP. | Full IPO details and live GMP for a small site or app. | Day-wise GMP history, live subscription and anchor data. | The complete archive - intraday GMP, day-wise subscription, OFS and pre-IPO prices. |
+| Best for | Try the API. IPO calendar and basic IPO details. | Full IPO details, financials and documents for a small site or app. | Everything in Basic, plus live subscription and anchor data. | The complete archive - day-wise subscription, OFS and pre-IPO prices. |
 
 Paying yearly gives 2 months free. Plans are paid by UPI inside the developer portal; you can upgrade at any time and pay only the difference. Need more throughput, webhooks or bulk history? [Contact us](mailto:info@ipoguru.in).
 
@@ -66,9 +66,6 @@ Paying yearly gives 2 months free. Plans are paid by UPI inside the developer po
 |---|:---:|:---:|:---:|:---:|
 | [`GET /ipos`](docs/endpoints.md#ep-ipos-list) | ✅ | ✅ | ✅ | ✅ |
 | [`GET /ipos/{slug}`](docs/endpoints.md#ep-ipo-detail) | ✅ | ✅ | ✅ | ✅ |
-| [`GET /gmp`](docs/endpoints.md#ep-gmp-all) | ✅ | ✅ | ✅ | ✅ |
-| [`GET /ipos/{slug}/gmp`](docs/endpoints.md#ep-gmp-one) | ✅ | ✅ | ✅ | ✅ |
-| [`GET /ipos/{slug}/gmp/history`](docs/endpoints.md#ep-gmp-history) | — | — | ✅ | ✅ |
 | [`GET /ipos/{slug}/subscription`](docs/endpoints.md#ep-subscription) | — | — | ✅ | ✅ |
 | [`GET /ipos/{slug}/subscription/history`](docs/endpoints.md#ep-subscription-history) | — | — | — | ✅ |
 | [`GET /ipos/{slug}/anchors`](docs/endpoints.md#ep-anchors) | — | — | ✅ | ✅ |
@@ -79,7 +76,7 @@ Paying yearly gives 2 months free. Plans are paid by UPI inside the developer po
 | [`GET /me`](docs/endpoints.md#ep-me) | ✅ | ✅ | ✅ | ✅ |
 | [`GET /plans`](docs/endpoints.md#ep-plans) | ✅ | ✅ | ✅ | ✅ |
 
-On paid plans `GET /ipos/{slug}` also returns the company profile, financials, promoters, lot calculator, reservation, contacts and documents. On **Pro**, `GET /ipos/{slug}/gmp/history` adds the intraday timeline (11 AM / 5 PM / 10 PM IST points).
+On paid plans `GET /ipos/{slug}` also returns the company profile, financials, promoters, lot calculator, reservation, contacts and documents.
 
 Check what your own key can do at any time with `GET /me`.
 
@@ -103,15 +100,7 @@ Check what your own key can do at any time with `GET /me`.
 | Method | Path | What it returns | From plan |
 |---|---|---|---|
 | `GET` | [`/ipos`](docs/endpoints.md#ep-ipos-list) | Every Mainboard and SME issue, newest first. This is the endpoint most integrations build their listing page on. | Free |
-| `GET` | [`/ipos/{slug}`](docs/endpoints.md#ep-ipo-detail) | The full document for one issue: timeline, issue terms, GMP, subscription summary and listing performance - plus the editorial sections on paid plans. | Free |
-
-**GMP**
-
-| Method | Path | What it returns | From plan |
-|---|---|---|---|
-| `GET` | [`/gmp`](docs/endpoints.md#ep-gmp-all) | Grey Market Premium for every open and upcoming issue in a single call. Built so you never need one request per IPO. | Free |
-| `GET` | [`/ipos/{slug}/gmp`](docs/endpoints.md#ep-gmp-one) | The latest grey-market reading for a single issue. | Free |
-| `GET` | [`/ipos/{slug}/gmp/history`](docs/endpoints.md#ep-gmp-history) | The archive behind the live number: a day-wise series on Standard, plus the intraday timeline on Pro. | Standard |
+| `GET` | [`/ipos/{slug}`](docs/endpoints.md#ep-ipo-detail) | The full document for one issue: timeline, issue terms, subscription summary and listing performance - plus the editorial sections on paid plans. | Free |
 
 **Subscription**
 
@@ -172,11 +161,10 @@ v2 is a stable contract: build against it once and it keeps working.
 
 ## Best practices
 
-- **Cache on your side.** GMP moves a few times a day; subscription follows exchange releases. A 5–15 minute cache costs your users nothing and cuts quota use a lot.
-- **Use the collection endpoints.** One call to `/gmp` replaces a loop over `/ipos/{slug}/gmp`.
+- **Cache on your side.** Subscription follows exchange releases; the calendar changes a few times a day. A 5–15 minute cache costs your users nothing and cuts quota use a lot.
+- **Use the collection endpoints.** One call to `/ipos` replaces a loop over `/ipos/{slug}`.
 - **Watch `X-RateLimit-Remaining`** and back off before you hit a `429`. On a per-minute `429`, wait for `Retry-After`.
-- **Show the timestamp.** Display `updated_at_label` next to every GMP and subscription figure.
-- **Never present GMP as advice.** It is an unofficial, unregulated signal. Label it that way.
+- **Show the timestamp.** Display `updated_at_label` next to every subscription figure.
 - **Fail soft.** Treat a missing or `null` field as unknown and keep rendering the rest of the page.
 
 ## Terms of use (summary)
@@ -185,14 +173,14 @@ v2 is a stable contract: build against it once and it keeps working.
 - **Attribution** as above, on every plan.
 - **No resale.** Raw responses may not be resold, redistributed or republished as a competing data feed.
 - **One key per client.** Don't share keys across organisations or embed them in public client-side code.
-- **No warranty.** Data comes from exchanges, registrars and grey-market sources and may lag or be unavailable. No liability is accepted for decisions taken on it.
+- **No warranty.** Data comes from exchanges, registrars and other public sources and may lag or be unavailable. No liability is accepted for decisions taken on it.
 - **Free plan** is for evaluation and non-commercial use.
 
-The full terms are on the [developer page](https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-terms).
+The full terms are on the [developer page](https://www.ipoguru.in/ipo-data-developer-api#doc-terms).
 
 ## AI assistant skills
 
-Want answers in Claude, ChatGPT or Gemini instead of code? [ipoguru/ipo-analysis-skills](https://github.com/ipoguru/ipo-analysis-skills) has ready-made IPO analysis skills (fundamentals, red flags, a GMP + subscription + analyst-sentiment screener) that read IPO Guru data. No API key needed.
+Want answers in Claude, ChatGPT or Gemini instead of code? [ipoguru/ipo-analysis-skills](https://github.com/ipoguru/ipo-analysis-skills) has ready-made IPO analysis skills (fundamentals, red flags, a subscription and analyst-view screener) that read IPO Guru data. No API key needed.
 
 ## Support
 

@@ -3,17 +3,17 @@
     "info": {
         "title": "IPO Guru API",
         "version": "2.0",
-        "description": "Indian IPO data: GMP, subscription, IPO calendar, anchors, OFS and unlisted share prices.\n\nGet a key at https://www.ipoguru.in/developer/login. Plans: Free (1/min, 10/day), Basic (10/min, 250/day), Standard (20/min, 1000/day), Pro (40/min, 3000/day). Daily quota resets at midnight IST.\n\nAttribution is required on every plan: link to https://www.ipoguru.in/ wherever the data appears.",
+        "description": "Indian IPO data: IPO calendar, live subscription, anchors, OFS and unlisted share prices.\n\nGet a key at https://www.ipoguru.in/developer/login. Plans: Free (1/min, 10/day), Basic (10/min, 250/day), Standard (20/min, 1000/day), Pro (40/min, 3000/day). Daily quota resets at midnight IST.\n\nAttribution is required on every plan: link to https://www.ipoguru.in/ wherever the data appears.",
         "contact": {
             "name": "IPO Guru",
-            "url": "https://www.ipoguru.in/ipo-gmp-details-developer-api",
+            "url": "https://www.ipoguru.in/ipo-data-developer-api",
             "email": "info@ipoguru.in"
         },
-        "termsOfService": "https://www.ipoguru.in/ipo-gmp-details-developer-api#doc-terms"
+        "termsOfService": "https://www.ipoguru.in/ipo-data-developer-api#doc-terms"
     },
     "externalDocs": {
         "description": "Live docs and pricing",
-        "url": "https://www.ipoguru.in/ipo-gmp-details-developer-api"
+        "url": "https://www.ipoguru.in/ipo-data-developer-api"
     },
     "servers": [
         {
@@ -28,9 +28,6 @@
     "tags": [
         {
             "name": "IPOs"
-        },
-        {
-            "name": "GMP"
         },
         {
             "name": "Subscription"
@@ -53,7 +50,7 @@
                     "IPOs"
                 ],
                 "summary": "IPO calendar",
-                "description": "Every Mainboard and SME issue, newest first. This is the endpoint most integrations build their listing page on.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `slug` (string): Identifier. Use it for every other IPO endpoint - never the name. It rarely changes; when it does, the old slug keeps working (see [/ipos/{slug}](endpoints.md#ep-ipo-detail)).\n- `name` (string): Legal-ish company name as IPO Guru records it.\n- `display_name` (string): Shorter name for UI. Falls back to `name`.\n- `type` (string): `Mainboard` or `SME`.\n- `sub_type` (string|null): Instrument - usually `Equity`.\n- `sector` (string|null): Sector from the NSE / BSE industry classification, e.g. `Capital Goods`. For an issue not yet listed, IPO Guru classifies it from the offer document until the exchange does. Null if not classified yet.\n- `industry` (string|null): Basic industry within the sector, e.g. `Packaging`. Same source as `sector`.\n- `status` (string): `Upcoming`, `Open` or `Closed`, computed at the time of the request in IST. `Closed` from the end of bidding on the close date: 5:00 PM IST, or the end of a longer window the exchanges allowed that issue. `Open` needs a price band: an issue past its open date without one stays `Upcoming`.\n- `stage` (string): `live`, or `pre_rhp` for a mainboard issue already quoted in the grey market whose RHP dates are not yet announced.\n- `dates_tba` (boolean): True when no open date is set yet. Dates, price band and lot size are then null. Dates are published once the RHP is filed with SEBI or the price band is announced, never earlier.\n- `is_listed` (boolean): True once the listing date has passed.\n- `logo` (string|null): Absolute URL. Hotlinking is fine.\n- `open_date … listing_date` (string|null): Dates as `YYYY-MM-DD`. Null until scheduled.\n- `price_band` (string|null): As published, e.g. `\"140-148\"`. Free text - parse the two fields below instead.\n- `price_min / price_max` (number|null): Band parsed for you. `price_max` is the cap price all derived maths uses.\n- `issue_price` (string|null): Final issue price once fixed.\n- `issue_size` (string|null): In ₹ crore, as published.\n- `lot_size` (integer|null): Shares per lot.\n- `min_investment` (number|null): `lot_size × price_max`, precomputed.\n- `gmp` (object): Current GMP block - see [/ipos/{slug}/gmp](endpoints.md#ep-gmp-one).\n- `subscription_total` (string|null): Overall subscription in times, e.g. `\"71.25\"`.\n- `listing_price` (string|null): Listing-day open. Null before listing.\n- `listing_gain_percent` (number|null): Listing price vs issue price, 2dp.\n- `cmp` (string|null): Current market price for listed issues.\n- `current_gain_percent` (number|null): CMP vs issue price, 2dp, per IPO share: bonus issues and splits after listing are adjusted for.\n- `web_url` (string): Canonical page on ipoguru.in - useful for attribution links.\n\n**Notes**\n\n- There is no pagination. The default 3-month window keeps the payload small; widen it with `months` and cap it with `limit`.\n- Rows are sorted by `open_date` descending across both boards. Pre-RHP issues (`dates_tba: true`) come first and ignore the `months` window.",
+                "description": "Every Mainboard and SME issue, newest first. This is the endpoint most integrations build their listing page on.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `slug` (string): Identifier. Use it for every other IPO endpoint - never the name. It rarely changes; when it does, the old slug keeps working (see [/ipos/{slug}](endpoints.md#ep-ipo-detail)).\n- `name` (string): Legal-ish company name as IPO Guru records it.\n- `display_name` (string): Shorter name for UI. Falls back to `name`.\n- `type` (string): `Mainboard` or `SME`.\n- `sub_type` (string|null): Instrument - usually `Equity`.\n- `sector` (string|null): Sector from the NSE / BSE industry classification, e.g. `Capital Goods`. For an issue not yet listed, IPO Guru classifies it from the offer document until the exchange does. Null if not classified yet.\n- `industry` (string|null): Basic industry within the sector, e.g. `Packaging`. Same source as `sector`.\n- `status` (string): `Upcoming`, `Open` or `Closed`, computed at the time of the request in IST. A withdrawn issue is `Closed` and leaves this list. `Closed` from the end of bidding on the close date: 5:00 PM IST, or the end of a longer window the exchanges allowed that issue. `Open` needs a price band: an issue past its open date without one stays `Upcoming`.\n- `stage` (string): `live`, or `pre_rhp` for a mainboard issue whose RHP dates are not yet announced.\n- `dates_tba` (boolean): True when no open date is set yet. Dates, price band and lot size are then null. Dates are published once the RHP is filed with SEBI or the price band is announced, never earlier.\n- `is_listed` (boolean): True from the listing date. Always false for a withdrawn issue, even after its planned listing date.\n- `logo` (string|null): Absolute URL. Hotlinking is fine.\n- `open_date … listing_date` (string|null): Dates as `YYYY-MM-DD`. Null until scheduled.\n- `price_band` (string|null): As published, e.g. `\"140-148\"`. Free text - parse the two fields below instead.\n- `price_min / price_max` (number|null): Band parsed for you. `price_max` is the cap price all derived maths uses.\n- `issue_price` (string|null): The issue price. While the issue is upcoming or open this is the top of the price band, so treat it as provisional; it is final once `basis_of_allotment` is published or the issue has listed.\n- `issue_size` (string|null): In ₹ crore, as published.\n- `lot_size` (integer|null): Shares per lot.\n- `min_investment` (number|null): `lot_size × price_max`, precomputed.\n- `subscription_total` (string|null): Overall subscription in times, e.g. `\"71.25\"`.\n- `listing_price` (string|null): Listing-day open. Null before listing.\n- `listing_gain_percent` (number|null): Listing price vs issue price, 2dp.\n- `cmp` (string|null): Current market price for listed issues.\n- `current_gain_percent` (number|null): CMP vs issue price, 2dp, per IPO share: bonus issues and splits after listing are adjusted for.\n- `web_url` (string): Canonical page on ipoguru.in - useful for attribution links.\n\n**Notes**\n\n- There is no pagination. The default 3-month window keeps the payload small; widen it with `months` and cap it with `limit`.\n- Rows are sorted by `open_date` descending across both boards. Pre-RHP issues (`dates_tba: true`) come first and ignore the `months` window.",
                 "x-plan": "free",
                 "parameters": [
                     {
@@ -137,15 +134,6 @@
                                             "issue_size": "708.02",
                                             "lot_size": 101,
                                             "min_investment": 14948,
-                                            "gmp": {
-                                                "price": "7.5",
-                                                "percentage": "5.07",
-                                                "kostak": null,
-                                                "subject_to_sauda": "700,,9800",
-                                                "estimated_listing_price": 155.5,
-                                                "updated_at": "2026-09-22T07:06:09.000000Z",
-                                                "updated_at_label": "22 Sep 2026, 12:36 PM IST"
-                                            },
                                             "subscription_total": "0.07",
                                             "listing_price": null,
                                             "listing_gain_percent": null,
@@ -177,7 +165,7 @@
                     "IPOs"
                 ],
                 "summary": "IPO detail",
-                "description": "The full document for one issue: timeline, issue terms, GMP, subscription summary and listing performance - plus the editorial sections on paid plans.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `stage / dates_tba` (string / boolean): As on `/ipos`. A `pre_rhp` issue has GMP and company details but null dates and price band.\n- `sector / industry` (string|null): As on `/ipos`: NSE / BSE classification, or IPO Guru's from the offer document before listing.\n- `images` (object): `logo` and `feature` absolute URLs.\n- `timeline` (object): `open_date`, `close_date`, `allotment_date`, `refund_date`, `credit_to_demat_date`, `listing_date`.\n- `issue` (object): Size, price band (raw + parsed), face value, lot size, minimum investment, sale type, exchanges, `bse_scrip_code`, `nse_symbol`.\n- `gmp` (object): Current GMP block.\n- `subscription_summary` (object): Flat category totals plus `applications` and freshness stamps.\n- `listing` (object): Listing price, CMP and both gain percentages. `listing.cmp_adjust_factor` is today's shares per IPO share after bonus issues and splits (1 when none); `current_gain_percent` already allows for it.\n- `lot_calculator` (array): **Basic+.** Retail / S-HNI / B-HNI application tiers with lots, shares and rupee amounts.\n- `reservation` (array): **Basic+.** Category-wise reservation of the issue.\n- `shares_offered` (object): **Basic+.** Shares on offer per category as the exchange book published them (integers, null where none): `qib` (net of anchor), `nii` (net of the SME market maker), `retail`, `employee`, `shareholder`, `total`, plus `anchor` shares allotted, and `source`. Before bidding opens there is no exchange book, so the counts come from the offer document instead (`source` = `offer_document`): there QIB is the whole QIB portion, anchor portion included, and `total` is the sum of the categories. `source` is `exchange` once the book is published, `null` when neither has counts. Final allotted counts are in `basis_of_allotment` on the subscription endpoint.\n- `company` (object): **Basic+.** About, description, `strengths[]`, `risks[]`, objects of issue, `financials` (headers + rows, ₹ crore), `kpis[]`, promoter profiles and holding pattern.\n- `contacts` (object): **Basic+.** Company, registrar (with `status_page` and `driver`) and lead managers.\n- `documents` (object): **Basic+.** RHP, DRHP, anchor and basis-of-allotment links. Frequently null.\n- `locked` (object): Present _only_ on Free, listing which blocks were withheld and why.\n\n**Notes**\n\n- On the Free plan the response omits `lot_calculator`, `reservation`, `shares_offered`, `company`, `contacts` and `documents`, and adds a `locked` block naming them. It is still a `200`, not a `402`.\n- `company.financials` and `objects_of_issue` carry a `text` fallback when the underlying value is prose rather than structured data. Check `rows`/`items` first, then `text`.\n- SME issues have no `kpis` column upstream, so that array is empty for them.\n- A slug can change when a company name is corrected. A request with the old slug still returns `200`, here and on every `/ipos/{slug}/...` endpoint, with the issue under its current `slug`. When `data.slug` differs from the slug you sent, store the new one.",
+                "description": "The full document for one issue: timeline, issue terms, subscription summary and listing performance - plus the editorial sections on paid plans.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `stage / dates_tba` (string / boolean): As on `/ipos`. A `pre_rhp` issue has company details but null dates and price band.\n- `sector / industry` (string|null): As on `/ipos`: NSE / BSE classification, or IPO Guru's from the offer document before listing.\n- `images` (object): `logo` and `feature` absolute URLs.\n- `timeline` (object): `open_date`, `close_date`, `allotment_date`, `refund_date`, `credit_to_demat_date`, `listing_date`.\n- `issue` (object): Size, price band (raw + parsed), face value, lot size, minimum investment, sale type, exchanges, `employee_discount` (rupees per share, null when there is none), `bse_scrip_code`, `nse_symbol`. `issue_price` is the top of the band until the price is final.\n- `issue.bse_scrip_code` (string|null): The code the issue was bid under, not a trading code. For BSE and mainboard issues since late 2025 it is BSE's temporary bidding number (`7903`), for NSE SME issues the NSE symbol, and for older issues the permanent 6-digit scrip code. Only a 6-digit value can be used for trading data.\n- `issue.nse_symbol` (string|null): The ticker with an exchange suffix: `.NS` or `-SM.NS` for NSE, `.BO` for BSE. Remove the suffix to get the symbol.\n- `subscription_summary` (object): Flat category totals plus `applications`, `updated_at` (UTC) and `updated_at_label` (IST). The stamp is when the bidding figures were last read; after the close it stays at the last reading of the close day, and is null where that time is not known. A total of `\"0\"` means shares were on offer and nobody bid; null means there is no figure or the issue has no such category.\n- `listing` (object): Listing price, CMP and both gain percentages. `listing.cmp_adjust_factor` is today's shares per IPO share after bonus issues and splits (1 when none); `current_gain_percent` already allows for it.\n- `lot_calculator` (array): **Basic+.** Retail / S-HNI / B-HNI application tiers with lots, shares and rupee amounts. An InvIT or REIT issue (`sub_type` `Trust`) has no retail or HNI categories, so it carries one `Minimum` tier, counted in units.\n- `reservation` (array): **Basic+.** Category-wise reservation of the issue.\n- `shares_offered` (object): **Basic+.** Shares on offer per category as the exchange book published them (integers, null where none): `qib` (net of anchor), `nii` (net of the SME market maker), `retail`, `employee`, `shareholder`, `total`, plus `anchor` shares allotted, and `source`. Before bidding opens there is no exchange book, so the counts come from the offer document instead (`source` = `offer_document`): there QIB is the whole QIB portion, anchor portion included, and `total` is the sum of the categories. `source` is `exchange` once the book is published, `null` when neither has counts. Final allotted counts are in `basis_of_allotment` on the subscription endpoint.\n- `company` (object): **Basic+.** About, description, `strengths[]`, `risks[]`, objects of issue, `financials` (headers + rows, ₹ crore), `kpis[]`, promoter profiles and holding pattern.\n- `contacts` (object): **Basic+.** Company, registrar (with `status_page` and `driver`) and lead managers.\n- `documents` (object): **Basic+.** RHP, DRHP, anchor and basis-of-allotment links. Frequently null.\n- `locked` (object): Present _only_ on Free, listing which blocks were withheld and why.\n\n**Notes**\n\n- On the Free plan the response omits `lot_calculator`, `reservation`, `shares_offered`, `company`, `contacts` and `documents`, and adds a `locked` block naming them. It is still a `200`, not a `402`.\n- `company.financials` and `objects_of_issue` carry a `text` fallback when the underlying value is prose rather than structured data. Check `rows`/`items` first, then `text`.\n- SME issues have no `kpis` column upstream, so that array is empty for them.\n- A slug can change when a company name is corrected. A request with the old slug still returns `200`, here and on every `/ipos/{slug}/...` endpoint, with the issue under its current `slug`. When `data.slug` differs from the slug you sent, store the new one.",
                 "x-plan": "free",
                 "parameters": [
                     {
@@ -306,255 +294,6 @@
                 }
             }
         },
-        "/gmp": {
-            "get": {
-                "operationId": "gmpAll",
-                "tags": [
-                    "GMP"
-                ],
-                "summary": "Current GMP, all live IPOs",
-                "description": "Grey Market Premium for every open and upcoming issue in a single call. Built so you never need one request per IPO.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `slug / name / type` (string): Identity of the issue.\n- `status` (string): Upcoming / Open / Closed, as on `/ipos`: Closed from 5:00 PM IST on the close date.\n- `stage / dates_tba` (string / boolean): `pre_rhp` + `true` for an issue quoted before its dates are announced; these lead the list.\n- `price_band` (string|null): As published.\n- `issue_price` (string|null): Final issue price where fixed.\n- `gmp` (object): The GMP block, documented on the next endpoint.\n\n**Notes**\n\n- Scoped to issues that opened within the last three months, so it stays a small response even on a busy week.\n- This is the right endpoint to poll. Polling `/ipos/{slug}/gmp` in a loop will exhaust your quota for no extra data.",
-                "x-plan": "free",
-                "parameters": [
-                    {
-                        "name": "type",
-                        "in": "query",
-                        "required": false,
-                        "description": "`mainboard` or `sme` (case-insensitive).",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "status",
-                        "in": "query",
-                        "required": false,
-                        "description": "`open` or `upcoming` (case-insensitive; any other value returns `422`). Same rules as `status` on `/ipos`: open needs a price band and ends at 5:00 PM IST on the close date.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object"
-                                },
-                                "example": {
-                                    "success": true,
-                                    "plan": "free",
-                                    "count": 12,
-                                    "data": [
-                                        {
-                                            "slug": "varmora-granito-ipo",
-                                            "name": "Varmora Granito",
-                                            "type": "Mainboard",
-                                            "status": "Open",
-                                            "price_band": "140-148",
-                                            "issue_price": "148",
-                                            "gmp": {
-                                                "price": "7.5",
-                                                "percentage": "5.07",
-                                                "kostak": null,
-                                                "subject_to_sauda": "700,,9800",
-                                                "estimated_listing_price": 155.5,
-                                                "updated_at": "2026-09-22T07:06:09.000000Z",
-                                                "updated_at_label": "22 Sep 2026, 12:36 PM IST"
-                                            }
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/MissingKey"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/InvalidKey"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/RateLimited"
-                    }
-                }
-            }
-        },
-        "/ipos/{slug}/gmp": {
-            "get": {
-                "operationId": "gmpOne",
-                "tags": [
-                    "GMP"
-                ],
-                "summary": "Current GMP, one IPO",
-                "description": "The latest grey-market reading for a single issue.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `gmp.price` (string|null): Premium in ₹ over the cap price, as recorded. String, because the source publishes it as text.\n- `gmp.percentage` (string|null): Premium as a percentage of the cap price.\n- `gmp.kostak` (string|null): Kostak rate - the flat price paid for an application regardless of allotment. Tracked for featured issues only, so usually null.\n- `gmp.subject_to_sauda` (string|null): Price paid for an application _conditional_ on allotment. Tracked for roughly 30 issues at a time. May contain multiple comma-separated figures exactly as published.\n- `gmp.estimated_listing_price` (number|null): `price_max + gmp.price`, precomputed. Arithmetic, not a forecast.\n- `gmp.updated_at` (string|null): UTC ISO-8601 timestamp of the reading.\n- `gmp.updated_at_label` (string|null): The same moment formatted in IST for display.\n\n**Notes**\n\n- A GMP of `\"0\"` is a real reading - the grey market priced it at nil. It is not a missing value. A missing value is `null`.\n- Always surface `updated_at` to your users. A premium from yesterday evening looks identical to one from five minutes ago unless you show the stamp.",
-                "x-plan": "free",
-                "parameters": [
-                    {
-                        "name": "slug",
-                        "in": "path",
-                        "required": true,
-                        "description": "IPO slug.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object"
-                                },
-                                "example": {
-                                    "success": true,
-                                    "plan": "free",
-                                    "data": {
-                                        "slug": "skyways-air-services-ipo",
-                                        "name": "Skyways Air Services",
-                                        "type": "Mainboard",
-                                        "gmp": {
-                                            "price": "32",
-                                            "percentage": "23.19",
-                                            "kostak": null,
-                                            "subject_to_sauda": null,
-                                            "estimated_listing_price": 170,
-                                            "updated_at": "2026-09-01T02:54:03.000000Z",
-                                            "updated_at_label": "01 Sep 2026, 08:24 AM IST"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/MissingKey"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/InvalidKey"
-                    },
-                    "404": {
-                        "description": "Unknown slug"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/RateLimited"
-                    }
-                }
-            }
-        },
-        "/ipos/{slug}/gmp/history": {
-            "get": {
-                "operationId": "gmpHistory",
-                "tags": [
-                    "GMP"
-                ],
-                "summary": "GMP history",
-                "description": "The archive behind the live number: a day-wise series on Standard, plus the intraday timeline on Pro.\n\n**Plan:** Standard and above\n\n**Response fields**\n- `summary.current` (object): The live GMP block.\n- `summary.high / low` (object|null): Peak and trough with the dates they occurred, across the returned window.\n- `summary.first` (object|null): The earliest reading in the window.\n- `summary.days` (integer): Number of daily points returned.\n- `summary.points` (integer): Number of intraday points returned. `0` below Pro.\n- `summary.issue_price` (number|null): Cap price used for the derived listing estimates.\n- `trend[]` (array): One point per day - that day’s last reading. Oldest first, ready to plot.\n- `trend[].price_value` (number|null): Numeric premium. Use this for maths; `price` is the raw string.\n- `timeline[]` (array): **Pro.** Intraday points sampled at 11 AM, 5 PM and 10 PM IST, plus a trailing live reading on the current day.\n- `timeline[].slot` (integer|null): Hour of the slot (11, 17, 22). Null on the trailing live point.\n- `timeline[].recorded_at` (string): When the reading was actually captured, which is near but not exactly the slot hour.\n- `locked` (object): Present below Pro, naming `timeline` as withheld.\n- `truncated` (object): Present only when a plan ceiling actually clipped the window.\n\n**Notes**\n\n- A single IPO’s GMP history only spans its own bidding window - typically two to four weeks, 31 days at the outside. There is no multi-year series for one issue.\n- Below Pro, `timeline` is an empty array rather than an absent key, so client code that iterates it needs no null check.",
-                "x-plan": "standard",
-                "parameters": [
-                    {
-                        "name": "slug",
-                        "in": "path",
-                        "required": true,
-                        "description": "IPO slug.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "days",
-                        "in": "query",
-                        "required": false,
-                        "description": "Trim to the most recent N days. Cannot widen beyond what your plan allows.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object"
-                                },
-                                "example": {
-                                    "success": true,
-                                    "plan": "pro",
-                                    "data": {
-                                        "summary": {
-                                            "current": {
-                                                "price": "32",
-                                                "percentage": "23.19",
-                                                "estimated_listing_price": 170
-                                            },
-                                            "high": {
-                                                "price": 39.5,
-                                                "date": "2026-08-31"
-                                            },
-                                            "low": {
-                                                "price": 32,
-                                                "date": "2026-09-01"
-                                            },
-                                            "first": {
-                                                "price": 32,
-                                                "date": "2026-08-31"
-                                            },
-                                            "days": 2,
-                                            "points": 4,
-                                            "issue_price": 138
-                                        },
-                                        "trend": [
-                                            {
-                                                "date": "2026-08-31",
-                                                "price": "32",
-                                                "price_value": 32,
-                                                "percentage": "23.19",
-                                                "kostak": null,
-                                                "subject_to_sauda": null,
-                                                "estimated_listing_price": 170
-                                            }
-                                        ],
-                                        "timeline": [
-                                            {
-                                                "date": "2026-08-31",
-                                                "slot": 11,
-                                                "slot_label": "11 AM",
-                                                "label": "31 Aug 2026, 11 AM",
-                                                "recorded_at": "2026-08-31 10:48:02",
-                                                "price_value": 39.5,
-                                                "percentage": "28.62",
-                                                "estimated_listing_price": 177.5
-                                            }
-                                        ]
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/MissingKey"
-                    },
-                    "402": {
-                        "$ref": "#/components/responses/UpgradeRequired"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/InvalidKey"
-                    },
-                    "404": {
-                        "description": "Unknown slug"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/RateLimited"
-                    }
-                }
-            }
-        },
         "/ipos/{slug}/subscription": {
             "get": {
                 "operationId": "subscription",
@@ -562,7 +301,7 @@
                     "Subscription"
                 ],
                 "summary": "Live subscription",
-                "description": "Bidding figures as they stand right now, as a category → sub-category tree.\n\n**Plan:** Standard and above\n\n**Response fields**\n- `summary` (object): Flat totals per category plus `applications` and freshness stamps.\n- `applications_source` (string|null): Where the application count came from - `boa` once basis of allotment is out, otherwise the exchange feed.\n- `categories[]` (array): Ordered QIB, NII, Retail, Employee, Shareholder, Anchor, Total. Categories with no data are omitted entirely.\n- `categories[].key` (string): Stable machine key - see the category table below.\n- `categories[].times` (string|null): Subscription in times, as published.\n- `categories[].times_value` (number|null): The same figure parsed to a number.\n- `categories[].shares_offered / shares_applied` (string|null): Share counts from the exchange book. Offered shares are as the exchange counts them during bidding, which for many issues is at the lower end of the price band - see `basis_of_allotment` for the final counts. QIB is net of anchor; for SME issues NII and Total are net of the market maker, whose shares are not open for bidding.\n- `categories[].applications` (string|null): Application count where the exchange reports it. Retail, NII, bNII, sNII and Total carry it during bidding; QIB is filled once the basis of allotment is out (the live exchange feed has no QIB count).\n- `categories[].demand_crore` (number|null): Rupee demand in ₹ crore: `shares_applied × demand_price ÷ 1,00,00,000`, 2dp. Present on sub-categories too.\n- `categories[].sub_categories[]` (array): Finer buckets - FII, MF, bNII/sNII splits, cut-off vs price bids.\n- `demand_price` (number|null): Price the demand figures are worked at - the upper end of the price band, where cut-off bids are struck.\n- `basis_of_allotment` (object|null): The registrar's final Basis of Allotment, kept apart from the bidding book. Null until allotment is published. `issue_price` (the full price), `total_shares_allotted` (final shares, anchor included), `source`, and `categories[]` keyed `QIB` (with anchor), `QIB_EX_ANCHOR`, `ANCHOR`, `NII`, `BNII`, `SNII`, `RETAIL`, `EMPLOYEE`, `SHAREHOLDER`, `TOTAL`, each with `price`, `times`, `applications`, `shares_applied`, `shares_allotted`, `allottees`, `amount_collected` and `allotment_chance_percent` (allottees ÷ applications). The `TOTAL` row's `price` is a blend when employees or shareholders got a discount; use `issue_price`.\n- `qib_interest_cost` (object|null): What it costs a QIB to fund its bid, per share allotted, over `days` (7): `price × qib_times × rate × days ÷ 365`. `funds_per_share` is the money blocked per share allotted; `rates[]` works it at 7–12% a year, with `cost_percent` of the price. Null until QIB bidding starts.\n\n**Notes**\n\n- For Mainboard issues the consolidated NSE figure is used. Never add BSE and NSE numbers together - they are already consolidated, and summing them double-counts. BSE SME issues come from BSE and NSE SME issues from NSE.\n- The bidding book and `basis_of_allotment` differ by design: the book counts bids before technical rejections and offered shares as the exchange states them during bidding; the allotment counts are final, at the issue price. A subscription multiple worked from `basis_of_allotment` will usually be a little different from the live `times`.\n- Empty strings appear in `times` where the exchange published a blank. Prefer `times_value`, which is `null` in that case.\n- `demand_crore` and `qib_interest_cost` are calculated by IPO Guru from the published share counts - the exchanges publish no rupee figures. `amount` is a legacy field and is always null; use `demand_crore`.\n- `qib_interest_cost` is arithmetic, not advice: it shows the listing premium a fully leveraged QIB needs just to cover its funding, not whether to bid.",
+                "description": "Bidding figures as they stand right now, as a category → sub-category tree.\n\n**Plan:** Standard and above\n\n**Response fields**\n- `summary` (object): Flat totals per category plus `applications`, `updated_at` and `updated_at_label`, the time the bidding figures were last read. It does not move when allotment data arrives after the close.\n- `applications_source` (string|null): Where the application count came from - `boa` once basis of allotment is out, otherwise the exchange feed.\n- `categories[]` (array): Ordered QIB, NII, Retail, Employee, Shareholder, Anchor, Total. Categories with no data are omitted entirely.\n- `categories[].key` (string): Stable machine key - see the category table below.\n- `categories[].times` (string|null): Subscription in times. `\"0\"` means shares were on offer and nobody bid. Null means no figure, or a category with nothing on offer (often employee and shareholder, and QIB in some SME issues, even when the exchange reports bids in it).\n- `categories[].times_value` (number|null): The same figure parsed to a number.\n- `categories[].shares_offered / shares_applied` (string|null): Share counts from the exchange book. Offered shares are as the exchange counts them during bidding, which for many issues is at the lower end of the price band - see `basis_of_allotment` for the final counts. QIB is net of anchor; for SME issues NII and Total are net of the market maker, whose shares are not open for bidding.\n- `categories[].applications` (string|null): Application count where the exchange reports it. Retail, NII, bNII, sNII and Total carry it during bidding; QIB is filled once the basis of allotment is out (the live exchange feed has no QIB count).\n- `categories[].demand_crore` (number|null): Rupee demand in ₹ crore: `shares_applied × demand_price ÷ 1,00,00,000`, 2dp. Present on sub-categories too.\n- `categories[].sub_categories[]` (array): Finer buckets - FII, MF, bNII/sNII splits, cut-off vs price bids.\n- `demand_price` (number|null): Price the demand figures are worked at - the upper end of the price band, where cut-off bids are struck.\n- `basis_of_allotment` (object|null): The registrar's final Basis of Allotment, kept apart from the bidding book. Null until allotment is published. `issue_price` (the full price), `total_shares_allotted` (final shares, anchor included), `source`, and `categories[]` keyed `QIB` (with anchor), `QIB_EX_ANCHOR`, `ANCHOR`, `NII`, `BNII`, `SNII`, `RETAIL`, `EMPLOYEE`, `SHAREHOLDER`, `TOTAL`, each with `price`, `times`, `applications`, `shares_applied`, `shares_allotted`, `allottees`, `amount_collected` and `allotment_chance_percent` (allottees ÷ applications). The `TOTAL` row's `price` is a blend when employees or shareholders got a discount; use `issue_price`.\n- `qib_interest_cost` (object|null): What it costs a QIB to fund its bid, per share allotted, over `days` (7): `price × qib_times × rate × days ÷ 365`. `funds_per_share` is the money blocked per share allotted; `rates[]` works it at 7–12% a year, with `cost_percent` of the price. Null until QIB bidding starts.\n\n**Notes**\n\n- For Mainboard issues the consolidated NSE figure is used. Never add BSE and NSE numbers together - they are already consolidated, and summing them double-counts. BSE SME issues come from BSE and NSE SME issues from NSE.\n- The bidding book and `basis_of_allotment` differ by design: the book counts bids before technical rejections and offered shares as the exchange states them during bidding; the allotment counts are final, at the issue price. A subscription multiple worked from `basis_of_allotment` will usually be a little different from the live `times`.\n- `times` is null where the exchange published a blank, as it does for most sub-categories (`FII`, `MF` and so on): it states their bids, not their share of the offer.\n- `demand_crore` and `qib_interest_cost` are calculated by IPO Guru from the published share counts - the exchanges publish no rupee figures. `amount` is a legacy field and is always null; use `demand_crore`.\n- `qib_interest_cost` is arithmetic, not advice: it shows the listing premium a fully leveraged QIB needs just to cover its funding, not whether to bid.",
                 "x-plan": "standard",
                 "parameters": [
                     {
@@ -595,8 +334,8 @@
                                             "qib": "139.69",
                                             "nii": "87.24",
                                             "retail": "25.4",
-                                            "employee": "0",
-                                            "shareholder": "0",
+                                            "employee": null,
+                                            "shareholder": null,
                                             "anchor": null,
                                             "applications": "3364884",
                                             "updated_at": "2026-09-01T13:01:00.000000Z",
@@ -619,7 +358,7 @@
                                                     {
                                                         "key": "FII",
                                                         "label": "Foreign Institutional Investors",
-                                                        "times": "",
+                                                        "times": null,
                                                         "times_value": null,
                                                         "shares_applied": "144198100",
                                                         "demand_crore": 1989.93
@@ -680,7 +419,7 @@
                     "Subscription"
                 ],
                 "summary": "Subscription history",
-                "description": "How the book built up, day by day across the bidding window.\n\n**Plan:** Pro and above\n\n**Response fields**\n- `count` (integer): Number of snapshots returned.\n- `day_wise[]` (array): Oldest first.\n- `day_wise[].day` (integer|null): Bidding day number - 1 is the opening day.\n- `day_wise[].date` (string): `YYYY-MM-DD`.\n- `day_wise[].time` (string|null): `HH:MM:SS` IST of the snapshot.\n- `day_wise[].qib … total` (string|null): Subscription in times per category at that moment.\n\n**Notes**\n\n- One snapshot per bidding day, taken near the close of the exchange window - not a continuous intraday series.",
+                "description": "How the book built up, day by day across the bidding window.\n\n**Plan:** Pro and above\n\n**Response fields**\n- `count` (integer): Number of snapshots returned.\n- `day_wise[]` (array): Oldest first.\n- `day_wise[].day` (integer|null): Bidding day number - 1 is the opening day.\n- `day_wise[].date` (string): `YYYY-MM-DD`.\n- `day_wise[].time` (string|null): `HH:MM:SS` IST of the snapshot.\n- `day_wise[].qib … total` (string|null): Subscription in times per category at that moment. Null where the category had nothing on offer or no figure is held.\n\n**Notes**\n\n- One snapshot per bidding day, taken near the close of the exchange window - not a continuous intraday series.",
                 "x-plan": "pro",
                 "parameters": [
                     {
@@ -717,8 +456,8 @@
                                                 "qib": "0.46",
                                                 "nii": "0.92",
                                                 "retail": "1.65",
-                                                "employee": "0",
-                                                "shareholder": "0",
+                                                "employee": null,
+                                                "shareholder": null,
                                                 "total": "1.16"
                                             }
                                         ]
@@ -982,7 +721,7 @@
                     "Pre-IPO"
                 ],
                 "summary": "Unlisted / pre-IPO shares",
-                "description": "Every tracked unlisted company with its last traded price and 52-week band.\n\n**Plan:** Pro and above\n\n**Response fields**\n- `slug` (string): Identifier for the detail endpoint.\n- `name / display_name` (string): Company name.\n- `sector` (string|null): Broad sector, where recorded.\n- `isin` (string|null): ISIN, useful for matching against your own instrument master.\n- `logo` (string|null): Absolute URL.\n- `ltp` (number|null): Last traded price in ₹ on the unlisted market.\n- `ltp_updated_at` (string|null): UTC ISO-8601 time we last refreshed the price (up to three times a day). Not the date of the quote - see `price_date`.\n- `price_date` (string|null): Date of the quote at the source, `YYYY-MM-DD`.\n- `price_source` (string): `unlistedzone` (scraped daily) or `manual` (entered by our team).\n- `price_type` (string): Always `indicative_dealer_quote`: one indicative price per day from dealers, not an order book, so there is no bid/ask.\n- `is_stale` (boolean): True when there is no price, or the quote is more than 7 days old. Treat a stale price as unreliable.\n- `week_52_high / week_52_low` (number|null): High and low of the stored daily prices over the trailing year, recalculated on every refresh.\n- `lot_size` (integer|null): Minimum tradeable quantity.\n- `min_investment` (number|null): Where recorded.\n- `implied_market_cap_cr` (number|null): ₹ crore: `ltp` × shares outstanding. Null when the share count is not on file.\n- `dealer_range` (object|null): `low`, `high`, `median`, `dealers`, `date` - the latest quote from each dealer we track. Only present when at least two dealers quote the company; otherwise `null`.\n- `ipo_status` (string|null): Coarse listing stage, kept for older integrations: `rumoured`, `drhp_filed`, `sebi_approved`, `ipo_announced`, `listed` or `cancelled`.\n- `ipo_journey_status` (string|null): Finer stage, derived from SEBI filings and the linked IPO: `rumoured`, `drhp_filed`, `sebi_review_done`, `sebi_approved`, `rhp_filed`, `ipo_announced`, `ipo_open`, `ipo_closed`, `listed`, `approval_lapsed`, `withdrawn` or `cancelled`.\n\n**Notes**\n\n- Unlisted prices come from the grey/unlisted market and are indicative. They are not exchange-traded quotes and carry no regulatory backing.\n- Prices refresh at 09:00, 15:00 and 21:00 IST. Dealers usually move a quote at most once a day, and many names go days without a change.\n- A company drops out of this list once its IPO lists - it trades on the exchange from then on; use the IPO endpoints for it.\n- Some companies have no current quote (`ltp` null, `is_stale` true) because no dealer is quoting them. They stay listed so your instrument master does not churn.",
+                "description": "Every tracked unlisted company with its last traded price and 52-week band.\n\n**Plan:** Pro and above\n\n**Response fields**\n- `slug` (string): Identifier for the detail endpoint.\n- `name / display_name` (string): Company name.\n- `sector` (string|null): Broad sector, where recorded.\n- `isin` (string|null): ISIN, useful for matching against your own instrument master.\n- `logo` (string|null): Absolute URL.\n- `ltp` (number|null): Last traded price in ₹ on the unlisted market.\n- `ltp_updated_at` (string|null): UTC ISO-8601 time we last refreshed the price (up to three times a day). Not the date of the quote - see `price_date`.\n- `price_date` (string|null): Date of the quote at the source, `YYYY-MM-DD`.\n- `price_source` (string): `unlistedzone` (scraped daily) or `manual` (entered by our team).\n- `price_type` (string): Always `indicative_dealer_quote`: one indicative price per day from dealers, not an order book, so there is no bid/ask.\n- `is_stale` (boolean): True when there is no price, or the quote is more than 7 days old. Treat a stale price as unreliable.\n- `week_52_high / week_52_low` (number|null): High and low of the stored daily prices over the trailing year, recalculated on every refresh.\n- `lot_size` (integer|null): Minimum tradeable quantity.\n- `min_investment` (number|null): Where recorded.\n- `implied_market_cap_cr` (number|null): ₹ crore: `ltp` × shares outstanding. Null when the share count is not on file.\n- `dealer_range` (object|null): `low`, `high`, `median`, `dealers`, `date` - the latest quote from each dealer we track. Only present when at least two dealers quote the company; otherwise `null`.\n- `ipo_status` (string|null): Coarse listing stage, kept for older integrations: `rumoured`, `drhp_filed`, `sebi_approved`, `ipo_announced`, `listed` or `cancelled`.\n- `ipo_journey_status` (string|null): Finer stage, derived from SEBI filings and the linked IPO: `rumoured`, `drhp_filed`, `sebi_review_done`, `sebi_approved`, `rhp_filed`, `ipo_announced`, `ipo_open`, `ipo_closed`, `listed`, `approval_lapsed`, `withdrawn` or `cancelled`.\n\n**Notes**\n\n- Unlisted prices come from the unlisted market and are indicative. They are not exchange-traded quotes and carry no regulatory backing.\n- Prices refresh at 09:00, 15:00 and 21:00 IST. Dealers usually move a quote at most once a day, and many names go days without a change.\n- A company drops out of this list once its IPO lists - it trades on the exchange from then on; use the IPO endpoints for it.\n- Some companies have no current quote (`ltp` null, `is_stale` true) because no dealer is quoting them. They stay listed so your instrument master does not churn.",
                 "x-plan": "pro",
                 "parameters": [
                     {
@@ -1189,7 +928,7 @@
                     "Account"
                 ],
                 "summary": "Key introspection",
-                "description": "What this key is allowed to do, and how much of today is left. Answers most support questions before they are asked.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `name` (string): The client name on the key.\n- `plan` (string): Plan _in force_ - this reads `free` if a paid plan has lapsed.\n- `plan_label` (string): Display name.\n- `expires_at` (string|null): `YYYY-MM-DD`, or null for a plan that does not lapse.\n- `lapsed` (boolean): True when a paid plan has expired and free limits are being applied.\n- `scopes[]` (array): Scope keys this key can reach.\n- `limits` (object): `per_minute`, `per_day` and `gmp_history_days`.\n- `usage_today` (object): `used`, `remaining` and `resets_at` (IST).\n\n**Notes**\n\n- This call counts against your quota like any other.",
+                "description": "What this key is allowed to do, and how much of today is left. Answers most support questions before they are asked.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `name` (string): The client name on the key.\n- `plan` (string): Plan _in force_ - this reads `free` if a paid plan has lapsed.\n- `plan_label` (string): Display name.\n- `expires_at` (string|null): `YYYY-MM-DD`, or null for a plan that does not lapse.\n- `lapsed` (boolean): True when a paid plan has expired and free limits are being applied.\n- `scopes[]` (array): Scope keys this key can reach.\n- `limits` (object): `per_minute` and `per_day`.\n- `usage_today` (object): `used`, `remaining` and `resets_at` (IST).\n\n**Notes**\n\n- This call counts against your quota like any other.",
                 "x-plan": "free",
                 "parameters": [],
                 "responses": {
@@ -1213,15 +952,12 @@
                                             "calendar",
                                             "details",
                                             "details_full",
-                                            "gmp",
-                                            "gmp_history",
                                             "subscription",
                                             "anchors"
                                         ],
                                         "limits": {
                                             "per_minute": 20,
-                                            "per_day": 1000,
-                                            "gmp_history_days": 90
+                                            "per_day": 1000
                                         },
                                         "usage_today": {
                                             "used": 143,
@@ -1252,7 +988,7 @@
                     "Account"
                 ],
                 "summary": "Plan catalogue",
-                "description": "The published plans, their prices and their scopes - read from the same config the API enforces.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `yearly_months_free` (integer): Months waived when paying annually.\n- `data[].key` (string): Plan key used elsewhere in the API.\n- `data[].price_monthly / price_yearly` (integer): INR.\n- `data[].yearly_saving` (integer): Rupees saved by paying annually.\n- `data[].requests_per_day / requests_per_min` (integer): Limits.\n- `data[].gmp_history_days` (integer|null): `0` = current reading only, `null` = no ceiling.\n- `data[].scopes[]` (array): What the plan unlocks.",
+                "description": "The published plans, their prices and their scopes - read from the same config the API enforces.\n\n**Plan:** Free (every plan)\n\n**Response fields**\n- `yearly_months_free` (integer): Months waived when paying annually.\n- `data[].key` (string): Plan key used elsewhere in the API.\n- `data[].price_monthly / price_yearly` (integer): INR.\n- `data[].yearly_saving` (integer): Rupees saved by paying annually.\n- `data[].requests_per_day / requests_per_min` (integer): Limits.\n- `data[].scopes[]` (array): What the plan unlocks.",
                 "x-plan": "free",
                 "parameters": [],
                 "responses": {
@@ -1277,17 +1013,14 @@
                                             "yearly_saving": 598,
                                             "requests_per_day": 1000,
                                             "requests_per_min": 20,
-                                            "gmp_history_days": 90,
                                             "scopes": [
                                                 "calendar",
                                                 "details",
                                                 "details_full",
-                                                "gmp",
-                                                "gmp_history",
                                                 "subscription",
                                                 "anchors"
                                             ],
-                                            "blurb": "Day-wise GMP history, live subscription and anchor data."
+                                            "blurb": "Everything in Basic, plus live subscription and anchor data."
                                         }
                                     ]
                                 }
@@ -1389,7 +1122,7 @@
                             "required_scope": "subscription",
                             "your_plan": "free",
                             "upgrade_to": "standard",
-                            "upgrade": "https://www.ipoguru.in/ipo-gmp-details-developer-api#pricing"
+                            "upgrade": "https://www.ipoguru.in/ipo-data-developer-api#pricing"
                         }
                     }
                 }
